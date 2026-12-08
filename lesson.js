@@ -171,14 +171,14 @@ function say(parts,done){ const my=++token; const mode=$('#lvVoice').value; cons
 /* ---------- state + render ---------- */
 let cI=0,qI=0,k=0,STEPS=[];
 const C=()=>CH[cI], Q=()=>C().qs[qI];
-function tree(){ $('#lvTree').innerHTML=CH.map((c,ci)=>{ const sn=c.qs.filter((_,i)=>seen[c.id+':'+i]).length; return `<button class="lch" data-cg="${ci}" aria-expanded="${ci===cI}"><span>${ci===cI?'▾':'▸'}</span><span class="fd" style="background:${COLORS[ci%COLORS.length]}"></span>${String(c.id).padStart(2,'0')}. ${esc(c.t.split(/[&(]/)[0].trim())}<span class="ct">${sn}/${c.qs.length}</span></button>${ci===cI?`<div class="lqs">${c.qs.map((q,i)=>`<button class="lq${i===qI?' cur':''}" data-qg="${i}"><span class="ok">${seen[c.id+':'+i]?'✓':'·'}</span><span>${esc(q.q.length>46?q.q.slice(0,44)+'…':q.q)}</span></button>`).join('')}</div>`:''}`}).join('');
+function tree(){ $('#lvTree').innerHTML=CH.map((c,ci)=>{ const sn=c.qs.filter((_,i)=>seen[c.id+':'+i]).length; return `<button class="lch" data-cg="${ci}" aria-expanded="${ci===cI}"><span>${ci===cI?'▾':'▸'}</span><span class="fd" style="background:${COLORS[ci%COLORS.length]}"></span>${String(c.id).padStart(2,'0')}. ${esc(c.t.split(/[&(]/)[0].trim())}<span class="ct">${sn}/${c.qs.length}</span></button>${ci===cI?`<div class="lqs">${c.qs.map((q,i)=>`<button class="lq${i===qI?' cur':''}" data-qg="${i}"><span class="ok">${seen[c.id+':'+i]?'✓':(window.PWI_ICO?PWI_ICO((window.REVIEW[q.r]||{}).i,14):'·')}</span><span>${esc(q.q.length>46?q.q.slice(0,44)+'…':q.q)}</span></button>`).join('')}</div>`:''}`}).join('');
  const tot=CH.reduce((s,c)=>s+c.qs.length,0), sn=Object.keys(seen).length; $('#lvProg').textContent=`${sn} / ${tot}`;
  const cur=$('#lvTree .lq.cur'); if(cur) cur.scrollIntoView({block:'nearest'}); }
 function load(ci,qi,autoplay){ stopVoice(); cI=ci;qI=qi;k=0; const c=C(),q=Q(); STEPS=buildSteps(c,q);
  $('#lvCrumb').textContent=`${String(c.id).padStart(2,'0')}. ${c.t}  /  Question ${qi+1} of ${c.qs.length}`;
  $('#lvTitle').textContent=q.q;
  const mins=Math.max(2,Math.round(STEPS.reduce((s,x)=>s+(x.say||'').length+(x.te||'').length,0)/700));
- $('#lvChips').innerHTML=`<span class="chip">⏱ ${mins} min</span><span class="chip g">${c.p===3?'Must-know':'High priority'}</span><span class="chip p">${STEPS.length} steps</span>`;
+ $('#lvChips').innerHTML=`${window.PWI_ICO?`<span class="chip p">${PWI_ICO((window.REVIEW[q.r]||{}).i,14)} ${esc((window.REVIEW[q.r]||{}).t||'')}</span>`:''}<span class="chip">⏱ ${mins} min</span><span class="chip g">${c.p===3?'Must-know':'High priority'}</span><span class="chip p">${STEPS.length} steps</span>`;
  $('#lvSub').textContent=`Ref ${q.r} in your question bank photos · ${EN()?'English':'English + తెలుగు'} · voice narration`;
  $('#lvLearn').innerHTML=c.rev.map((r,ri)=>`<label><input type="checkbox" data-lr="c${c.id}r${ri}"${rc['c'+c.id+'r'+ri]?' checked':''}>${fmt(r)}</label>`).join('');
  zI=-1; buildStage(c); tree(); go(0); if(autoplay) play(true); }

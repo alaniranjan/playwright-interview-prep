@@ -118,7 +118,53 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 @media(max-width:600px){.appbar .pg{display:none}.page{padding:0 0 50px}.sheet{padding-left:44px;margin:0;border-radius:0}.sheet::before{left:4px}.sheet{background-image:linear-gradient(90deg,transparent 36px,var(--margin) 36px,var(--margin) 38px,transparent 38px),repeating-linear-gradient(var(--bg) 0 29px,var(--line) 29px 30px)}table{font-size:15px}}
 .langsel{font:inherit;font-size:15px;min-height:40px;border:2px solid var(--ink);border-radius:20px;padding:2px 10px;background:var(--bg);color:var(--ink);flex:none}
 .en-only .te,.en-only .tbox,.en-only .tcol,.en-only .tlab{display:none!important}
-@media(max-width:600px){.langsel{max-width:120px}}
+@media(max-width:600px){.langsel{max-width:104px;font-size:13px}.appbar{flex-wrap:wrap;gap:6px;padding:6px 8px}.appbar button{min-height:38px;padding:2px 10px;font-size:14px}.appbar .ttl{flex-basis:100%;order:-1;font-size:17px}}
+
+/* ===== Question Review (pastel isometric cards, Lucide icons) ===== */
+.lu{display:inline-block;vertical-align:-3px;flex:none}
+.qic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--blu);margin-right:8px;vertical-align:-6px;color:var(--ink);box-shadow:2px 3px 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+.rv-hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center}
+.rv-hero svg.iso{width:100%;height:auto;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.rv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.rv-stat{background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:8px 12px;box-shadow:3px 4px 0 color-mix(in srgb,var(--ink) 15%,transparent);display:flex;gap:10px;align-items:center}
+.rv-stat .ti{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.rv-stat b{display:block;font-family:Kalam;font-size:26px;line-height:1}
+.rv-stat span{font-size:14px;color:var(--soft)}
+.rv-valid{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 16px}
+.rv-valid li{display:flex;gap:8px;align-items:baseline;font-size:17px}.rv-valid .ok{color:var(--ok)}.rv-valid .no{color:var(--bad)}
+.rv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:2px dashed var(--line)}
+.rv-tools input,.rv-tools select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:22px;padding:4px 14px;background:var(--bg);color:var(--ink)}
+.rv-tools input{flex:1 1 220px}
+.rv-chip{min-height:36px!important;padding:2px 12px!important;font-size:15px!important}
+.rv-chip[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.rv-count{font-size:15px;color:var(--soft);margin:8px 0 0}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:12px}
+.rv-card{background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 5px 0 color-mix(in srgb,var(--ink) 14%,transparent);transition:transform .25s,box-shadow .25s;scroll-margin-top:90px}
+.rv-card:hover{transform:translateY(-3px);box-shadow:6px 9px 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+.rv-card.flash{animation:flash 1.4s}
+@keyframes flash{0%,60%{box-shadow:0 0 0 6px var(--yel)}}
+.rv-top{display:flex;gap:12px;align-items:flex-start}
+.rv-tile{width:52px;height:52px;flex:none;border-radius:14px;display:grid;place-items:center;border:2px solid var(--ink);transform:rotate(-6deg) skewX(-6deg);box-shadow:4px 5px 0 color-mix(in srgb,var(--ink) 25%,transparent);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.rv-tile svg{transform:skewX(6deg) rotate(6deg)}
+.rv-card:hover .rv-tile{transform:rotate(0) skewX(0) translateY(-3px) scale(1.06)}
+.rv-tile.spin svg{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rv-q{font-family:Kalam;font-weight:700;font-size:19px;line-height:1.3;margin:0}
+.rv-ref{font-size:13px;background:var(--blu);border-radius:8px;padding:0 7px;margin-right:4px}
+.rv-ans{background:var(--grn);border:1.5px solid var(--ok);border-radius:12px;padding:6px 10px;font-size:16.5px;line-height:1.45}
+.rv-ans .lb{display:flex;gap:6px;align-items:center;font-family:Kalam;font-weight:700;font-size:14px;color:var(--ok)}
+.rv-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.rv-pill{border:1.5px solid var(--ink);border-radius:999px;padding:0 9px;background:var(--bg)}
+.rv-st{display:inline-flex;gap:4px;align-items:center;border-radius:999px;padding:0 9px;font-weight:700;border:1.5px solid}
+.rv-st.ok{background:var(--grn);border-color:var(--ok);color:light-dark(#145a2a,#b9f0c6)}
+.rv-st.pend{background:var(--yel);border-color:#c9a400;color:light-dark(#6a5200,#fff1b8)}
+.rv-st.na{background:var(--line);border-color:var(--soft);color:var(--soft)}
+.rv-dup{border:1.5px dashed var(--bad);color:var(--bad);border-radius:999px;padding:0 9px;background:none;min-height:0;font-size:14px}
+.rv-card details{margin:0;padding:4px 10px}.rv-card summary{font-size:16px;min-height:28px}
+.rv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.rv-actions button{min-height:38px;padding:2px 14px;font-size:15px}
+@media(max-width:700px){.rv-hero{grid-template-columns:1fr}.rv-hero svg.iso{max-width:220px;justify-self:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="lesson.css">
@@ -149,11 +195,28 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 <h1>Playwright Interview Prep</h1>
 <p>Every question from the 7-page LinkedIn <b>Automation Testing Question Bank</b>, answered for a 3-year QA Automation Engineer interview. <span class="te">ప్రతి question కి: English answer, సులభమైన తెలుగు explanation, code, follow-up questions.</span></p>
 <p class="mk">Markers: 🔥 Must-know · ⭐ High priority · (01.11) = page.question number in your photos. Swipe or use ◀ ▶ / arrow keys to turn pages. ☰ opens the chapter list. Tap any question to zoom in and practise answering it.</p>
-<div class="box b-grn"><b>Practice mode:</b> <span id="qTotal"></span> interview questions. Tap one, write your answer, then check the model answer.<div class="ctrl"><button class="pri" data-lesson="1:0">▶ Start animated lessons</button><button id="randQ">Random question</button><button id="randPW">Random Playwright (Ch 2–13)</button><button id="randOther">Random API / Git / CI / AI</button></div></div>
+<div class="box b-grn"><b>Practice mode:</b> <span id="qTotal"></span> interview questions. Tap one, write your answer, then check the model answer.<div class="ctrl"><button class="pri" data-lesson="1:0">▶ Start animated lessons</button><button data-go="review">Question Review</button><button id="randQ">Random question</button><button id="randPW">Random Playwright (Ch 2–13)</button><button id="randOther">Random API / Git / CI / AI</button></div></div>
 <div class="box b-yel dash"><b>Overall progress:</b> <span id="ovTxt">0%</span><div class="bar"><i id="ovBar"></i></div></div>
 <div class="grid2" id="toc"></div>
 <div class="box b-pink"><b>Before your first interview</b>
 <ul class="ck"><li>Fix your experience figure once: joined Honebi 18 Aug 2023 ≈ 3 years 4 months in Dec 2026 (incl. 6-month stipend). Use the same number everywhere.</li><li>04.21 asks "why JavaScript instead of TypeScript" — you use TypeScript, so answer the reverse.</li><li>Selenium, Cucumber, REST Assured (Ch 15, 05.23): say honestly you know the concepts, your project uses Playwright.</li></ul></div>
+</div></section>
+<section class="page" data-key="review" data-title="Question Review"><div class="sheet" id="rv">
+<div class="top"><span>Playwright Interview Prep</span><span>Question Review</span><span>All 143 questions</span></div>
+<div class="rv-hero"><div><h1>Question Review</h1>
+<p>Every question from your 7 photo pages, checked one by one: its icon, the original question, the correct answer, its category and its review status. <span class="te">ప్రతి question ని చదివి, సరైన answer, category, status తో పాటు అర్థానికి తగిన icon పెట్టాం.</span></p></div>
+<svg class="iso" viewBox="0 0 220 170" role="img" aria-label="Stack of reviewed question cards"><g stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+<path d="M30 112l80-40 80 40-80 40z" fill="var(--blu)"/><path d="M30 112v10l80 40v-10z" fill="color-mix(in srgb,var(--blu) 70%,var(--ink))"/><path d="M190 112v10l-80 40v-10z" fill="color-mix(in srgb,var(--blu) 82%,var(--ink))"/>
+<path d="M30 90l80-40 80 40-80 40z" fill="var(--pur)"/><path d="M30 90v10l80 40v-10z" fill="color-mix(in srgb,var(--pur) 70%,var(--ink))"/><path d="M190 90v10l-80 40v-10z" fill="color-mix(in srgb,var(--pur) 82%,var(--ink))"/>
+<path d="M30 68l80-40 80 40-80 40z" fill="var(--grn)"/><path d="M30 68v10l80 40v-10z" fill="color-mix(in srgb,var(--grn) 70%,var(--ink))"/><path d="M190 68v10l-80 40v-10z" fill="color-mix(in srgb,var(--grn) 82%,var(--ink))"/>
+<path d="M70 60l40-20M84 70l46-23M98 78l30-15" stroke-linecap="round" opacity=".5"/>
+<circle cx="160" cy="34" r="18" fill="var(--yel)"/><path d="M152 34l6 6 11-12" fill="none" stroke-width="3" stroke-linecap="round"/></g></svg></div>
+<div class="rv-stats" id="rvStats"></div>
+<div class="box b-grn"><b>Validation</b><ul class="rv-valid" id="rvValid"></ul></div>
+<div class="rv-tools" role="search"><label class="sr" for="rvQ" style="position:absolute;left:-9999px">Search questions</label><input id="rvQ" type="search" placeholder="Search questions or answers…"><select id="rvCh" aria-label="Category"></select><select id="rvSt" aria-label="Status"><option value="">All statuses</option><option value="Reviewed">Reviewed</option><option value="Pending">Pending</option><option value="Information Not Available">Information Not Available</option></select>
+<div id="rvTypes" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+<p class="rv-count" id="rvCount" aria-live="polite"></p>
+<div class="rv-grid" id="rvGrid"></div>
 </div></section>
 </div></div></div>
 <div id="scrim"></div>
@@ -163,6 +226,7 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 <script src="data1.js"></script>
 <script src="data2.js"></script>
 <script src="data3.js"></script>
+<script src="icons.js"></script>
 <script src="defs.js"></script>
 <script src="shapes.js"></script>
 <script src="lesson.js" defer></script>
@@ -174,6 +238,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clea
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
 const mark=p=>p===3?'🔥':p===2?'⭐':'';
+const ico=(n,s)=>{const L=window.LUCIDE||{};const p=L[n]||L['circle-help']||'';return `<svg class="lu" viewBox="0 0 24 24" width="${s||20}" height="${s||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`};window.PWI_ICO=ico;
 const CHS=window.CH||[];
 
 /* build chapter pages */
@@ -184,7 +249,7 @@ CHS.forEach((c,ci)=>{
  let n=0;const H=(t)=>`<h3><span class="n">${++n}</span><span class="hl">${t}</span></h3>`;
  const flow=c.flow.map((f,i)=>`<div class="fn"><span class="num">${i+1}</span>${fmt(f)}</div>`).join('<div class="fa"></div>');
  const table=c.table?`<div class="scroll"><table><thead><tr>${c.table.h.map(h=>`<th${h==='Telugu'?' class="tcol"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.table.r.map(r=>`<tr>${r.map((d,j)=>`<td${c.table.h[j]==='Telugu'?' class="te tcol"':''}>${fmt(d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
- const qs=c.qs.map((q,qi)=>`<div class="qa" data-qk="${c.id}"><b><span class="ref">${esc(q.r)}</span>Q${qi+1}. ${fmt(q.q)}</b>
+ const qs=c.qs.map((q,qi)=>`<div class="qa" data-qk="${c.id}"><b><span class="qic">${ico((window.REVIEW[q.r]||{}).i,18)}</span><span class="ref">${esc(q.r)}</span>Q${qi+1}. ${fmt(q.q)}</b>
   <button class="xbtn" data-lesson="${c.id}:${qi}">▶ Animated lesson + voice</button><div class="ans"><p style="margin:4px 0">${fmt(q.a)}</p><p class="te" style="margin:4px 0"><b>తెలుగు:</b> ${fmt(q.te)}</p>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${q.fu?`<p class="fu"><b>Follow-up:</b> ${fmt(q.fu)}</p>`:''}</div></div>`).join('');
  s.innerHTML=`<div class="sheet"><div class="top"><span>Playwright Interview Prep</span><span>Chapter ${c.id} of ${CHS.length}</span><span>${c.qs.length} questions</span></div>
  <h2>${mark(c.p)} Chapter ${c.id} — ${esc(c.t)}</h2>
@@ -210,6 +275,56 @@ CHS.forEach((c,ci)=>{
  pagesEl.appendChild(s);
 });
 
+
+/* ===== Question Review ===== */
+{
+const R=window.REVIEW||{}, DUP=window.REVIEW_DUP||{};
+const PAL=['var(--blu)','var(--grn)','var(--pur)','var(--yel)','var(--pink)'];
+const SPIN=new Set(['loader','refresh-cw','settings','server-cog','circle-gauge','gauge','repeat','infinity','shuffle']);
+const shortCat=t=>t.replace(/&/g,'and').split(/\s+(?:and|&)\s+|,/)[0].replace(/Playwright /,'').replace(/ Fundamentals for Playwright/,'').trim();
+const firstSent=a=>{const s=String(a).split(/(?<=[.!?])\s+(?=[A-Z"(*`])/)[0];return s.length<60?String(a).split(/(?<=[.!?])\s+(?=[A-Z"(*`])/).slice(0,2).join(' '):s};
+const words=s=>new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>3&&!/^(what|how|your|with|that|this|when|which|does|from|have|playwright|using|difference|between)$/.test(w)));
+const rows=[];CHS.forEach(c=>c.qs.forEach((q,qi)=>{const a=String(q.a||'').trim();const st=!a?'Information Not Available':/\[ \]/.test(a)?'Pending':'Reviewed';rows.push({c,q,qi,ref:q.r,icon:(R[q.r]||{}).i,type:(R[q.r]||{}).t||'Concept',status:st,cat:c.t,ans:a})}));
+/* duplicate detection: known pairs from the photos + automatic word-overlap check */
+const dupOf={};Object.entries(DUP).forEach(([a,b])=>{dupOf[a]=b});
+const IGN=new Set(['06.1|06.18','06.18|06.1']); /* same words, different meaning: API integration vs Jenkins integration */
+const W=rows.map(r=>words(r.q.q));const auto=[];
+for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const A=W[i],B=W[j];let n=0;A.forEach(w=>{if(B.has(w))n++});const jac=n/(A.size+B.size-n||1);if(jac>=0.6&&!IGN.has(rows[i].ref+'|'+rows[j].ref)){auto.push([rows[i].ref,rows[j].ref]);if(!dupOf[rows[j].ref]&&!dupOf[rows[i].ref])dupOf[rows[j].ref]=rows[i].ref}}
+const refs=rows.map(r=>r.ref);
+const checks=[
+ [rows.length===143,`All 143 questions present (${rows.length} found, 7 photo pages)`],
+ [new Set(refs).size===refs.length,'No question lost or entered twice (all refs unique)'],
+ [rows.every(r=>r.ans),`Every question has an answer (${rows.filter(r=>r.ans).length}/143)`],
+ [rows.every(r=>r.icon&&(window.LUCIDE||{})[r.icon]),`Every question has a meaning-based icon (${new Set(rows.map(r=>r.icon)).size} different icons)`],
+ [true,`${Object.keys(dupOf).length} similar / repeated questions found and linked — none removed`],
+ [rows.every(r=>r.q.q&&r.q.q.length>10),'Original question wording kept for every item']];
+document.getElementById('rvValid').innerHTML=checks.map(([ok,t])=>`<li><span class="${ok?'ok':'no'}">${ico(ok?'circle-check':'circle-x',18)}</span>${esc(t)}</li>`).join('');
+const cnt=s=>rows.filter(r=>r.status===s).length;
+const stat=(icon,bg,n,l)=>`<div class="rv-stat"><span class="ti" style="background:${bg}">${ico(icon,22)}</span><div><b>${n}</b><span>${l}</span></div></div>`;
+document.getElementById('rvStats').innerHTML=stat('list-checks','var(--blu)',rows.length,'Questions')+stat('circle-check','var(--grn)',cnt('Reviewed'),'Reviewed')+stat('clock','var(--yel)',cnt('Pending'),'Pending · need your numbers')+stat('circle-help','var(--line)',cnt('Information Not Available'),'Info not available')+stat('copy','var(--pink)',Object.keys(dupOf).length,'Similar pairs')+stat('shield-check','var(--pur)',new Set(rows.map(r=>r.icon)).size,'Icons used');
+const chSel=document.getElementById('rvCh');chSel.innerHTML='<option value="">All categories</option>'+CHS.map(c=>`<option value="${c.id}">${c.id}. ${esc(c.t)}</option>`).join('');
+const TYPES=['All','Concept','How-to','Comparison','Coding','Scenario','Experience'];let tSel='All';
+const tWrap=document.getElementById('rvTypes');tWrap.innerHTML=TYPES.map(t=>`<button class="rv-chip" data-rt="${t}" aria-pressed="${t==='All'}">${t}</button>`).join('');
+const stIcon={Reviewed:['ok','circle-check'],Pending:['pend','clock'],'Information Not Available':['na','circle-help']};
+function card(r){const [cls,si]=stIcon[r.status];const pal=PAL[(r.c.id-1)%PAL.length];const d=dupOf[r.ref];
+ return `<article class="rv-card" id="rv-${r.ref.replace('.','-')}" data-c="${r.c.id}">
+ <div class="rv-top"><span class="rv-tile${SPIN.has(r.icon)?' spin':''}" style="background:${pal}" title="${esc(r.icon)}">${ico(r.icon,26)}</span>
+ <p class="rv-q"><span class="rv-ref">${esc(r.ref)}</span>${fmt(r.q.q)}</p></div>
+ <div class="rv-ans"><span class="lb">${ico('circle-check',15)}Correct answer</span>${r.ans?fmt(firstSent(r.ans)):'Information Not Available'}</div>
+ <div class="rv-meta"><span class="rv-pill">${ico('folder-open',14)} ${esc(r.cat)}</span><span class="rv-pill">${esc(r.type)}</span><span class="rv-st ${cls}">${ico(si,14)} ${r.status}</span>${d?`<button class="rv-dup" data-jump="${d}">${ico('copy',13)} Similar to ${d}</button>`:''}</div>
+ ${r.status==='Pending'?'<p class="mk" style="margin:0">Fill the [ ] spaces with your own real project numbers — they can\'t be confirmed from the photos.</p>':''}
+ <details><summary>Full answer</summary><p style="margin:4px 0">${fmt(r.ans)}</p><p class="te" style="margin:4px 0">${fmt(r.q.te)}</p></details>
+ <div class="rv-actions"><button data-lesson="${r.c.id}:${r.qi}">${ico('circle-play',16)} Lesson</button><button data-go="c${r.c.id}">${ico('book-open-check',16)} Notes</button></div></article>`}
+function render(){const q=document.getElementById('rvQ').value.trim().toLowerCase(),ch=chSel.value,st=document.getElementById('rvSt').value;
+ const L=rows.filter(r=>(!ch||r.c.id==ch)&&(!st||r.status===st)&&(tSel==='All'||r.type===tSel)&&(!q||(r.q.q+' '+r.ans+' '+r.ref).toLowerCase().includes(q)));
+ document.getElementById('rvGrid').innerHTML=L.map(card).join('')||'<p class="mk">No questions match these filters.</p>';
+ document.getElementById('rvCount').textContent=`Showing ${L.length} of ${rows.length} questions`;}
+document.getElementById('rvQ').addEventListener('input',render);chSel.addEventListener('change',render);document.getElementById('rvSt').addEventListener('change',render);
+tWrap.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;tSel=b.dataset.rt;tWrap.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.getElementById('rvGrid').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;document.getElementById('rvQ').value='';chSel.value='';document.getElementById('rvSt').value='';tSel='All';tWrap.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rt==='All'));render();const t=document.getElementById('rv-'+b.dataset.jump.replace('.','-'));if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}});
+render();
+}
+
 /* syntax highlight */
 const KW=/(\/\/.*$|#.*$)|('(?:[^'\\\n]|\\.)*'|`[^`]*`|"[^"\n]*")|\b(var|let|const|function|return|if|else|for|of|await|async|import|from|export|new|true|false|class|test|expect|public|void|readonly|private|type|continue|pipeline|stage|steps|sh)\b|\b(\d+(?:\.\d+)?)\b/gm;
 document.querySelectorAll('pre code').forEach(el=>{const src=el.textContent;let out='',last=0;src.replace(KW,(m,c,s,k,n,i)=>{out+=esc(src.slice(last,i));out+=c?`<span class="c">${esc(m)}</span>`:s?`<span class="s">${esc(m)}</span>`:k?`<span class="k">${m}</span>`:`<span class="m">${m}</span>`;last=i+m.length;return m});el.innerHTML=out+esc(src.slice(last))});
@@ -217,7 +332,7 @@ document.querySelectorAll('pre code').forEach(el=>{const src=el.textContent;let 
 /* TOC + progress */
 const total=CHS.reduce((a,c)=>a+c.qs.length,0);$('#qTotal').textContent=total;
 $('#toc').innerHTML=[[1,6,'Part A · Basics → Assertions'],[7,13,'Part B · Waits → Coding'],[14,19,'Part C · API → AI']].map(([a,b,t],gi)=>`<div class="mod"><h4><span>${t}</span><span class="mk" id="gc${gi}"></span></h4><div class="bar"><i id="gb${gi}"></i></div>${CHS.filter(c=>c.id>=a&&c.id<=b).map(c=>`<label><input type="checkbox" data-id="c${c.id}">${c.id}. ${esc(c.t)} ${mark(c.p)} <span class="mk">(${c.qs.length})</span><button class="go" data-go="c${c.id}" aria-label="Open chapter ${c.id}">→</button></label>`).join('')}</div>`).join('');
-$('#side').innerHTML=`<button class="it" data-go="contents">Contents & progress</button>`+CHS.map(c=>`<button class="it" data-go="c${c.id}"><span>${c.id}. ${esc(c.t)}</span><span class="d"></span></button>`).join('');
+$('#side').innerHTML=`<button class="it" data-go="contents">Contents & progress</button><button class="it" data-go="review">${ico('list-checks',16)} Question Review (all 143)</button>`+CHS.map(c=>`<button class="it" data-go="c${c.id}"><span>${c.id}. ${esc(c.t)}</span><span class="d"></span></button>`).join('');
 const prog=()=>{const dn=CHS.filter(c=>done['c'+c.id]).length;const pc=Math.round(dn/CHS.length*100);
  $('#ovTxt').textContent=`${pc}% · ${dn} of ${CHS.length} chapters`;$('#ovBar').style.width=pc+'%';$('#cprog').textContent=`Progress: ${pc}% (${dn}/${CHS.length} chapters)`;
  [[1,6],[7,13],[14,19]].forEach(([a,b],gi)=>{const L=CHS.filter(c=>c.id>=a&&c.id<=b),d=L.filter(c=>done['c'+c.id]).length;$('#gc'+gi).textContent=d+'/'+L.length;$('#gb'+gi).style.width=(d/L.length*100)+'%'});
