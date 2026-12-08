@@ -56,54 +56,97 @@ function buildSteps(c,q){
  return S;
 }
 
-/* ---------- isometric stage ---------- */
-const T=32, C30=Math.cos(Math.PI/6);
+/* ---------- isometric stage (progressive reveal, like designed-to-scale) ---------- */
+const T=40, C30=Math.cos(Math.PI/6);
 const iso=(x,y,z)=>[(x-y)*C30*T,(x+y)*0.5*T-z*T];
 const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
-function block(x,y,w,d,h,cls){
+function block(x,y,w,d,h){
  const P=(a,b,c)=>iso(a,b,c);
  const top=[P(x,y,h),P(x+w,y,h),P(x+w,y+d,h),P(x,y+d,h)], left=[P(x,y+d,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x,y+d,h)], right=[P(x+w,y,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x+w,y,h)];
  return `<path class="fl" d="M${pts(left)}Z"/><path class="fr" d="M${pts(right)}Z"/><g class="lid"><path class="ft" d="M${pts(top)}Z"/></g>`;
 }
-function labelLines(s){ const t=plain(s).split(/\s*[·(?]/)[0].replace(/^\d+\s*/,''); const L=[]; let cur=''; for(const x of t.split(' ')){ if((cur+' '+x).trim().length>14 && cur){L.push(cur);cur=x}else cur=(cur+' '+x).trim(); } if(cur)L.push(cur); if(L.length>3){L.length=3;L[2]=L[2].slice(0,9)+'…'} return L; }
+function labelLines(s,max){ max=max||12; const t=plain(s).split(/\s*[·(?]/)[0].replace(/^\d+\s*/,''); const L=[]; let cur=''; for(const x of t.split(' ')){ if((cur+' '+x).trim().length>max && cur){L.push(cur);cur=x}else cur=(cur+' '+x).trim(); } if(cur)L.push(cur); if(L.length>2){L.length=2;L[1]=L[1].slice(0,max-1)+'…'} return L; }
+/* small line icons, picked from the block's words */
+const ICONS={
+ code:'<path d="M-6-4l-5 4 5 4M6-4l5 4-5 4M2-7l-4 14"/>',
+ play:'<path d="M-5-7v14l11-7z"/>',
+ browser:'<rect x="-10" y="-8" width="20" height="16" rx="2"/><path d="M-10-3h20"/>',
+ server:'<rect x="-9" y="-9" width="18" height="7" rx="2"/><rect x="-9" y="2" width="18" height="7" rx="2"/><path d="M-5-5.5h2M-5 5.5h2"/>',
+ db:'<ellipse cx="0" cy="-6" rx="9" ry="3.5"/><path d="M-9-6v12c0 2 4 3.5 9 3.5s9-1.5 9-3.5V-6"/>',
+ globe:'<circle r="9"/><path d="M-9 0h18M0-9c-4 4-4 14 0 18M0-9c4 4 4 14 0 18"/>',
+ branch:'<circle cx="-5" cy="-7" r="2.5"/><circle cx="-5" cy="7" r="2.5"/><circle cx="6" cy="-3" r="2.5"/><path d="M-5-4.5v9M6-.5c0 4-11 3-11 5"/>',
+ doc:'<path d="M-7-10h9l5 5v15h-14z"/><path d="M-3-2h7M-3 3h7"/>',
+ check:'<circle r="9"/><path d="M-4 0l3 3 6-6"/>',
+ clock:'<circle r="9"/><path d="M0-5v5l4 3"/>',
+ eye:'<path d="M-10 0c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle r="3"/>',
+ gear:'<circle r="4"/><path d="M0-10v4M0 6v4M-10 0h4M6 0h4M-7-7l3 3M4 4l3 3M7-7l-3 3M-4 4l-3 3"/>',
+ bell:'<path d="M-7 5h14l-2-3V-2a5 5 0 0 0-10 0v4z"/><path d="M-2 8h4"/>',
+ search:'<circle cx="-2" cy="-2" r="6"/><path d="M3 3l6 6"/>',
+ user:'<circle cy="-5" r="4"/><path d="M-8 9c0-6 16-6 16 0"/>'};
+function iconFor(s){ const t=s.toLowerCase();
+ const R=[[/websocket|network|send|request|http|api|embed/,'globe'],[/server|driver|worker|jenkins|install|checkout/,'server'],[/database|vector|db\b|sql|json|data/,'db'],[/browser|chromium|page|tab|webkit/,'browser'],[/git|branch|merge|commit|push|pull request/,'branch'],[/file|download|feature|report|config|spec|tests\//,'doc'],[/assert|expect|pass|check|✓|enabled|result|answer/,'check'],[/wait|timeout|retry|stable|clock/,'clock'],[/visible|read|screenshot|trace|look|search|find/,'eye'],[/fixture|hook|setup|util|arrange|refine|plan/,'gear'],[/notify|alert|dialog/,'bell'],[/role|label|text|testid|locator|element|css|xpath/,'search'],[/user|you|role|context|learning|team/,'user'],[/code|click|act|test|call|function|step def/,'code'],[/run|start|trigger/,'play']];
+ for(const [re,k] of R) if(re.test(t)) return k; return 'code'; }
 let geo=null;
 function buildStage(c){
  const n=Math.min(c.flow.length,6), N=[];
- for(let i=0;i<n;i++){ const z=(i%2)?1.3:-0.2; N.push({x:i*2.9+z,y:-i*2.9+z,first:i===0}); }
- let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9; const grow=(p)=>{minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1])};
- N.forEach(o=>{o.w=o.first?2.7:1.9;o.d=o.first?2.7:1.9;o.h=o.first?0.35:1.45;o.x-=o.first?0.45:0;o.y-=o.first?0.45:0;[[0,0,0],[o.w,0,0],[0,o.d,0],[o.w,o.d,0],[0,0,o.h+2.2]].forEach(([a,b,z])=>grow(iso(o.x+a,o.y+b,z)));o.cx=o.x+o.w/2;o.cy=o.y+o.d/2;o.top=iso(o.cx,o.cy,o.h);o.mid=iso(o.x+o.w,o.y+o.d,0)});
- const vb=[minX-130,minY-60,maxX-minX+260,maxY-minY+150];
- const wires=[]; for(let i=0;i<n-1;i++){ const a=N[i],b=N[i+1]; const A=iso(a.cx,a.cy,a.first?a.h:0.02),B=iso(b.cx,b.cy,0.02); wires.push(`M${A[0].toFixed(1)} ${A[1].toFixed(1)} L${B[0].toFixed(1)} ${B[1].toFixed(1)}`); }
- const people=(o)=>{ let s=''; [[0.6,0.7,'#f1c27d'],[1.3,0.5,'#a9d18e'],[1.0,1.5,'#d6894e'],[1.9,1.4,'#a9d18e'],[0.5,1.8,'#f1c27d']].forEach(([a,b,col])=>{const p=iso(o.x+a,o.y+b,o.h);s+=`<g class="person"><rect class="bd" x="${(p[0]-4.5).toFixed(1)}" y="${(p[1]-15).toFixed(1)}" width="9" height="14" rx="4" fill="${col}"/><circle class="hd" cx="${p[0].toFixed(1)}" cy="${(p[1]-19).toFixed(1)}" r="4.5"/></g>`}); return s; };
  const FDc=(window.FD||{})[c.id]||[];
- const blocks=N.map((o,i)=>{ const L=labelLines(FDc[i]?FDc[i][0]:c.flow[i]); const m=o.mid; const sp=[0.3,0.55,0.8].map((f,j)=>{const p=iso(o.x+o.w*f,o.y+o.d*(1-f),o.h);return `<circle class="spark" style="animation-delay:${j*0.35}s" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`}).join('');
- return `<g class="blk${o.first?' plate':''}" data-i="${i}" role="button" tabindex="0" aria-label="Zoom in: ${esc(FDc[i]?FDc[i][0]:c.flow[i])}">${sp}<ellipse class="ring" cx="${o.top[0].toFixed(1)}" cy="${o.top[1].toFixed(1)}" rx="${(T*1.4).toFixed(0)}" ry="${(T*0.8).toFixed(0)}"/>${block(o.x,o.y,o.w,o.d,o.h)}${o.first?people(o):''}${L.map((t,j)=>`<text class="bt" x="${m[0].toFixed(1)}" y="${(m[1]+18+j*13).toFixed(1)}">${esc(t)}</text>`).join('')}</g>`; }).join('');
- const lastTop=N[n-1].top, firstTop=N[0].top;
- const ui=`<g transform="translate(${(vb[0]+12).toFixed(0)},${(vb[1]+vb[3]-112).toFixed(0)})"><g class="ui float"><rect class="win" width="112" height="70" rx="8"/><circle cx="11" cy="10" r="3" fill="#e0457b"/><circle cx="21" cy="10" r="3" fill="#f1c27d"/><circle cx="31" cy="10" r="3" fill="#a9d18e"/><rect class="ln k" x="10" y="22" width="34" height="5" rx="2"/><rect class="ln" x="48" y="22" width="50" height="5" rx="2"/><rect class="ln s" x="18" y="34" width="62" height="5" rx="2"/><rect class="ln" x="18" y="46" width="44" height="5" rx="2"/><rect class="ln k" x="10" y="58" width="28" height="5" rx="2"/></g></g>
- <g transform="translate(${(vb[0]+vb[2]-100).toFixed(0)},${(vb[1]+vb[3]-104).toFixed(0)})"><g class="ui float d2"><rect class="win" width="88" height="62" rx="8"/><rect class="bar" x="12" y="18" width="12" height="34" rx="2"/><rect class="bar b2" x="30" y="10" width="12" height="42" rx="2"/><rect class="bar b3" x="48" y="24" width="12" height="28" rx="2"/><rect class="bar" x="66" y="14" width="12" height="38" rx="2"/></g></g>`;
- const pill=`<g transform="translate(${(lastTop[0]-48).toFixed(0)},${(lastTop[1]-118).toFixed(0)})"><g class="pct float d3"><rect width="96" height="28" rx="14"/><rect class="tr" x="12" y="11" width="40" height="6" rx="3"/><rect class="fi" id="lvFill" x="12" y="11" width="4" height="6" rx="3"/><text id="lvPct" x="60" y="19">0%</text></g></g>`;
+ for(let i=0;i<n;i++){ const z=(i%2)?1.2:-0.3; N.push({x:i*3.4+z,y:-i*3.4+z,first:i===0}); }
+ N.forEach((o,i)=>{ o.w=o.first?3:2.3; o.d=o.first?3:2.3; o.h=o.first?0.4:1.75; o.x-=o.first?0.35:0; o.y-=o.first?0.35:0;
+  o.cx=o.x+o.w/2; o.cy=o.y+o.d/2; o.top=iso(o.cx,o.cy,o.h); o.face=iso(o.x+o.w,o.y+o.d,o.h*0.5);
+  const P=[[0,0,0],[o.w,0,0],[0,o.d,0],[o.w,o.d,0],[0,0,o.h],[o.w,o.d,o.h]].map(([a,b,z])=>iso(o.x+a,o.y+b,z));
+  o.box=[Math.min(...P.map(p=>p[0]))-30,Math.min(...P.map(p=>p[1]))-70,Math.max(...P.map(p=>p[0]))+30,Math.max(...P.map(p=>p[1]))+44];
+  o.name=FDc[i]?FDc[i][0]:plain(c.flow[i]); o.icon=iconFor(o.name+' '+c.flow[i]); });
+ const all=N.reduce((b,o)=>[Math.min(b[0],o.box[0]),Math.min(b[1],o.box[1]),Math.max(b[2],o.box[2]),Math.max(b[3],o.box[3])],[1e9,1e9,-1e9,-1e9]);
+ const vb=[all[0]-60,all[1]-40,all[2]-all[0]+120,all[3]-all[1]+80];
+ const wires=[], chips=[];
+ for(let i=0;i<n-1;i++){ const a=N[i],b=N[i+1]; const A=iso(a.cx,a.cy,a.first?a.h:0.02),B=iso(b.cx,b.cy,0.02);
+  wires.push(`M${A[0].toFixed(1)} ${A[1].toFixed(1)} L${B[0].toFixed(1)} ${B[1].toFixed(1)}`);
+  const ex=FDc[i+1]&&FDc[i+1][3]?plain(FDc[i+1][3]):plain(c.flow[i+1]); const txt=ex.length>26?ex.slice(0,25)+'…':ex;
+  chips.push({x:(A[0]+B[0])/2-10,y:(A[1]+B[1])/2-30,t:txt}); }
+ const people=(o)=>{ let s=''; [[0.7,0.8,'#f1c27d'],[1.5,0.6,'#a9d18e'],[1.1,1.7,'#d6894e'],[2.2,1.6,'#a9d18e'],[0.6,2.1,'#f1c27d']].forEach(([a,b,col])=>{const p=iso(o.x+a,o.y+b,o.h);s+=`<g class="person"><rect class="bd" x="${(p[0]-5).toFixed(1)}" y="${(p[1]-16).toFixed(1)}" width="10" height="15" rx="4.5" fill="${col}"/><circle class="hd" cx="${p[0].toFixed(1)}" cy="${(p[1]-21).toFixed(1)}" r="5"/></g>`}); return s; };
+ const blocks=N.map((o,i)=>{ const L=labelLines(o.name);
+  const sp=[0.3,0.55,0.8].map((f,j)=>{const p=iso(o.x+o.w*f,o.y+o.d*(1-f),o.h);return `<circle class="spark" style="animation-delay:${j*0.35}s" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`}).join('');
+  const mid=iso(o.cx,o.cy,o.h*0.55), lx=mid[0], ly=o.first?o.box[3]-18:mid[1]+8;
+  const face = o.first
+   ? `<g class="chipL"><rect x="${(lx-L.join(' ').length*3.9-18).toFixed(1)}" y="${(ly-12).toFixed(1)}" width="${(L.join(' ').length*7.8+36).toFixed(1)}" height="24" rx="12"/><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}">${esc(L.join(' '))}</text></g>`
+   : `<g class="ico" transform="translate(${lx.toFixed(1)},${(o.top[1]+4).toFixed(1)})">${ICONS[o.icon]}</g>${L.map((t,j)=>`<text class="bt" x="${lx.toFixed(1)}" y="${(ly+12+j*14).toFixed(1)}">${esc(t)}</text>`).join('')}`;
+  return `<g class="node" data-i="${i}"><g class="blk c${i%6}${o.first?' plate':''}" data-i="${i}" role="button" tabindex="0" aria-label="Zoom in: ${esc(o.name)}">${sp}<ellipse class="ring" cx="${o.top[0].toFixed(1)}" cy="${o.top[1].toFixed(1)}" rx="${(T*1.6).toFixed(0)}" ry="${(T*0.9).toFixed(0)}"/>${block(o.x,o.y,o.w,o.d,o.h)}${o.first?people(o):''}${face}</g></g>`; }).join('');
  $('#lvStage').innerHTML=`<svg viewBox="${vb.map(v=>v.toFixed(0)).join(' ')}" role="img" aria-label="Animated isometric diagram of ${esc(c.t)}">
- <defs>${wires.map((d,i)=>`<path id="lw${i}" d="${d}"/>`).join('')}</defs>
- ${wires.map((d,i)=>`<path class="wire" data-w="${i}" d="${d}"/>`).join('')}
- <g id="lvPk"></g>${blocks}${ui}${pill}
- <g id="lvLab" style="opacity:0;transition:transform .5s"><g class="lab float"><rect x="-80" y="-15" width="160" height="28" rx="14"/><text id="lvLabT" y="4">step</text></g></g>
- <g class="chk" id="lvChk" style="opacity:0" transform="translate(${(firstTop[0]+70).toFixed(0)},${(firstTop[1]-70).toFixed(0)})"><circle r="13"/><path d="M-6 0l4 4 8-8"/></g>
+ <defs><marker id="lvArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--lin)"/></marker>${wires.map((d,i)=>`<path id="lw${i}" d="${d}"/>`).join('')}</defs>
+ <g id="lvWires">${wires.map((d,i)=>`<path class="wire" data-w="${i}" d="${d}"/>`).join('')}</g>
+ <g id="lvPk"></g>${blocks}
+ <g id="lvChips">${chips.map((ch,i)=>`<g class="wchip" data-w="${i}" transform="translate(${ch.x.toFixed(1)},${ch.y.toFixed(1)})"><rect x="${(-ch.t.length*3.6-12).toFixed(1)}" y="-12" width="${(ch.t.length*7.2+24).toFixed(1)}" height="24" rx="12"/><text y="4">${esc(ch.t)}</text></g>`).join('')}</g>
+ <g id="lvLab" style="opacity:0"><g class="lab float"><rect x="-66" y="-14" width="132" height="27" rx="13.5"/><text id="lvLabT" y="4">step</text></g></g>
+ <g id="lvPctW"><g class="pct float d3"><rect width="96" height="28" rx="14"/><rect class="tr" x="12" y="11" width="40" height="6" rx="3"/><rect class="fi" id="lvFill" x="12" y="11" width="4" height="6" rx="3"/><text id="lvPct" x="60" y="19">0%</text></g></g>
+ <g class="chk" id="lvChk" style="opacity:0"><circle r="14"/><path d="M-6 0l4 4 8-8"/></g>
  <g class="cur" id="lvCur"><g class="arrow"><path d="M0 0 L0 18 L5 13 L9 22 L12 20 L8 12 L15 12 Z" fill="var(--lpan)" stroke="var(--lin)" stroke-width="1.4" stroke-linejoin="round"/></g><circle class="rip" cx="0" cy="0" r="12"/></g>
  </svg>`;
- geo={N,n,vb,FDc};
+ geo={N,n,vb,FDc,cam:vb,shown:-1};
 }
+function camFor(a){ const {N,vb}=geo; const b=N.slice(0,a+1).reduce((b,o)=>[Math.min(b[0],o.box[0]),Math.min(b[1],o.box[1]),Math.max(b[2],o.box[2]),Math.max(b[3],o.box[3])],[1e9,1e9,-1e9,-1e9]);
+ const sv=$('#lvStage svg'), ar=sv&&sv.clientHeight?sv.clientWidth/sv.clientHeight:vb[2]/vb[3]; let w=Math.max(b[2]-b[0]+60,300), h=Math.max(b[3]-b[1]+20,w/ar); w=Math.max(w,h*ar); h=w/ar;
+ return [(b[0]+b[2])/2-w/2,(b[1]+b[3])/2-h/2,w,h]; }
 function paintStage(k,total){
  if(!geo) return; const {N,n}=geo; const a=Math.round(k*(n-1)/Math.max(1,total-1));
+ document.querySelectorAll('#lvStage .node').forEach((g,i)=>{ const vis=i<=a; g.classList.toggle('hid',!vis); if(vis&&i>geo.shown){ g.classList.remove('drop'); void g.getBBox(); g.classList.add('drop'); } });
  document.querySelectorAll('#lvStage .blk').forEach((b,i)=>{b.classList.toggle('on',i===a);b.classList.toggle('done',i<a)});
- document.querySelectorAll('#lvStage .wire').forEach((w,i)=>w.classList.toggle('on',i<a));
+ document.querySelectorAll('#lvStage .wire').forEach((w,i)=>{ w.classList.toggle('hid',i>=a); w.classList.toggle('on',i===a-1); w.classList.toggle('past',i<a-1); if(i===a-1) w.setAttribute('marker-end','url(#lvArr)'); else w.removeAttribute('marker-end'); });
+ document.querySelectorAll('#lvStage .wchip').forEach((ch,i)=>{ ch.classList.toggle('hid',i>=a); ch.classList.toggle('past',i<a-1); });
+ geo.shown=Math.max(geo.shown,a); if(a<geo.shown){ geo.shown=a; }
  const pk=$('#lvPk'); let s='';
- if(!reduce) for(let i=0;i<Math.max(a,1)&&i<n-1;i++){ s+=`<circle class="pkt req" r="5"><animateMotion dur="${1.5+i*0.1}s" repeatCount="indefinite"><mpath href="#lw${i}"/></animateMotion></circle>`; if(i<a) s+=`<circle class="pkt res" r="5"><animateMotion dur="1.7s" begin="0.7s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#lw${i}"/></animateMotion></circle>`; }
+ if(!reduce && a>0){ const i=a-1; s=`<circle class="pkt req" r="5.5"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#lw${i}"/></animateMotion></circle><circle class="pkt res" r="5.5"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#lw${i}"/></animateMotion></circle>`; }
  pk.innerHTML=s;
- const t=N[a].top, lab=$('#lvLab'); lab.setAttribute('transform',`translate(${t[0].toFixed(0)},${(t[1]-(N[a].first?44:30)).toFixed(0)})`); lab.style.opacity=1;
- $('#lvLabT').textContent=STEPS[k].lab.length>18?STEPS[k].lab.slice(0,17)+'…':STEPS[k].lab;
+ const o=N[a], t=o.top;
+ $('#lvLab').setAttribute('transform',`translate(${t[0].toFixed(0)},${(o.box[1]+22).toFixed(0)})`); $('#lvLab').style.opacity=1;
+ $('#lvLabT').textContent=STEPS[k].lab.length>16?STEPS[k].lab.slice(0,15)+'…':STEPS[k].lab;
+ $('#lvPctW').setAttribute('transform',`translate(${(o.box[2]-100).toFixed(0)},${(o.box[3]-30).toFixed(0)})`);
  const pct=Math.round((k+1)/total*100); $('#lvPct').textContent=pct+'%'; $('#lvFill').setAttribute('width',Math.max(4,40*pct/100));
- const cur=$('#lvCur'); cur.style.transform=`translate(${(t[0]+10).toFixed(0)}px,${(t[1]+4).toFixed(0)}px)`; cur.classList.remove('click'); void cur.getBBox(); setTimeout(()=>cur.classList.add('click'),reduce?0:900);
- const chk=$('#lvChk'); const last=k===total-1; chk.style.opacity=last?1:0; chk.classList.remove('pop'); if(last){void chk.getBBox();chk.classList.add('pop')}
+ const cur=$('#lvCur'); cur.style.transform=`translate(${(t[0]+14).toFixed(0)}px,${(t[1]+8).toFixed(0)}px)`; cur.classList.remove('click'); void cur.getBBox(); setTimeout(()=>cur.classList.add('click'),reduce?0:900);
+ const chk=$('#lvChk'), last=k===total-1; chk.setAttribute('transform',`translate(${(t[0]+60).toFixed(0)},${(o.box[1]+40).toFixed(0)})`); chk.style.opacity=last?1:0; chk.classList.remove('pop'); if(last){void chk.getBBox();chk.classList.add('pop')}
+ geo.cam=camFor(a); if(zI<0) tweenVB(geo.cam);
+ /* metric cards fill in as blocks are reached */
+ $('#lvMet').innerHTML=N.slice(0,Math.min(n,5)).map((o,i)=>`<div class="met${i<=a?' got':''}${i===a?' now':''}">${esc(o.name.toUpperCase().slice(0,14))}<b>${i<a?'✓ done':i===a?'● now':'—'}</b></div>`).join('');
+ return a;
 }
 
 /* ---------- voice ---------- */
@@ -138,18 +181,22 @@ function load(ci,qi,autoplay){ stopVoice(); cI=ci;qI=qi;k=0; const c=C(),q=Q(); 
  const mins=Math.max(2,Math.round(STEPS.reduce((s,x)=>s+(x.say||'').length+(x.te||'').length,0)/700));
  $('#lvChips').innerHTML=`<span class="chip">⏱ ${mins} min</span><span class="chip g">${c.p===3?'Must-know':'High priority'}</span><span class="chip p">${STEPS.length} steps</span>`;
  $('#lvSub').textContent=`Ref ${q.r} in your question bank photos · ${EN()?'English':'English + తెలుగు'} · voice narration`;
- $('#lvMet').innerHTML=`<div class="met">CHAPTER<b>${c.id} / ${CH.length}</b></div><div class="met">QUESTION<b>${qi+1} / ${c.qs.length}</b></div><div class="met">REF<b>${esc(q.r)}</b></div><div class="met">HAS CODE<b>${q.code?'Yes':'No'}</b></div>`;
  $('#lvLearn').innerHTML=c.rev.map((r,ri)=>`<label><input type="checkbox" data-lr="c${c.id}r${ri}"${rc['c'+c.id+'r'+ri]?' checked':''}>${fmt(r)}</label>`).join('');
  zI=-1; buildStage(c); tree(); go(0); if(autoplay) play(true); }
 function go(n){ if(zI>=0) zoomOut(); stopVoice(); k=Math.max(0,Math.min(STEPS.length-1,n)); const s=STEPS[k], last=k===STEPS.length-1;
  $('#lvTrack').innerHTML=STEPS.map((x,i)=>`<button class="stp${i<k?' done':''}${i===k?' cur':''}" data-st="${i}" aria-label="Step ${i+1}: ${esc(x.lab)}"><b>${i+1}</b><span>${esc(x.lab)}</span></button>`).join('');
  $('#lvCount').textContent=`Step ${k+1} of ${STEPS.length}`;
+ const nA=geo?Math.round(k*(geo.n-1)/Math.max(1,STEPS.length-1)):0, nd=geo&&geo.FDc[nA];
+ const prevA=geo&&k>0?Math.round((k-1)*(geo.n-1)/Math.max(1,STEPS.length-1)):-1;
+ const good=nd?`<div class="good"><p class="ki">GOOD TO KNOW · ${esc(nd[0])}</p><p style="margin:0">${esc(nd[1].split(/(?<=\.)\s/)[0])}</p></div>`:'';
+ const changed=geo?`<p class="ki" style="margin:10px 0 4px">WHAT CHANGED</p><ul class="chg">${nA!==prevA?`<li>+ ${esc(geo.N[nA].name)} added to the diagram</li>`:''}<li>Now explaining: ${esc(STEPS[k].lab)}</li>${nA>0?`<li>Link: ${esc(geo.N[nA-1].name)} → ${esc(geo.N[nA].name)}</li>`:''}</ul>`:'';
  const nextQ=qI<C().qs.length-1?'Next question':(cI<CH.length-1?'Next chapter':'Finish');
  $('#lvCard').innerHTML=`<div class="stephd"><span>STEP ${k+1} / ${STEPS.length}</span><span class="tagx">${esc(s.tag)}</span></div><h3>${esc(s.title)}</h3>${s.html}
- <div class="keyidea"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><div>${EN()?`<p class="ki">KEY IDEA</p><p style="margin:0;font-size:13.5px">${fmt(sentences(Q().a)[0])}</p>`:`<p class="ki">KEY IDEA · తెలుగు</p><p class="te" style="margin:0;font-size:13.5px">${fmt(Q().te)}</p>`}</div></div>
+ ${good}${changed}<div class="keyidea"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><div>${EN()?`<p class="ki">KEY IDEA</p><p style="margin:0;font-size:13.5px">${fmt(sentences(Q().a)[0])}</p>`:`<p class="ki">KEY IDEA · తెలుగు</p><p class="te" style="margin:0;font-size:13.5px">${fmt(Q().te)}</p>`}</div></div>
  <div class="nav2"><button id="lvBack"${k===0?' disabled':''}>← Back</button><button class="nx" id="lvNext"><span>${last?nextQ:'Next: '+esc(STEPS[k+1].lab)}</span><span>→</span></button></div>
  <div class="keys"><kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>`;
  paintStage(k,STEPS.length);
+ const rv=C().rev, upto=Math.floor((k+1)/STEPS.length*rv.length); let ch=false; for(let i=0;i<upto;i++){ const key='c'+C().id+'r'+i; if(!rc[key]){rc[key]=true;ch=true} } if(ch){ store.set('rc',rc); document.querySelectorAll('#lvLearn input').forEach(x=>{ if(rc[x.dataset.lr]) x.checked=true; const o=document.querySelector(`input[data-r="${x.dataset.lr}"]`); if(o&&rc[x.dataset.lr]) o.checked=true; }); }
  if(last){ seen[C().id+':'+qI]=1; store.set('seen',seen); tree(); }
  if(playing) speakStep(); }
 function speakStep(){ const s=STEPS[k]; say([{lang:'en',text:s.say},{lang:'te',text:s.te}],()=>{ if(!playing)return; if(k<STEPS.length-1) setTimeout(()=>{if(playing)go(k+1)},reduce?0:600); else { playing=false; $('#lvPlay').textContent='▶ Play'; } }); }
@@ -165,25 +212,25 @@ function tweenVB(to){ const svg=$('#lvStage svg'); if(!svg)return; const from=sv
  if(reduce){svg.setAttribute('viewBox',to.map(v=>v.toFixed(1)).join(' '));return}
  const t0=performance.now(), D=650, ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
  const step=now=>{ const t=Math.min(1,(now-t0)/D), e=ease(t); svg.setAttribute('viewBox',from.map((f,i)=>(f+(to[i]-f)*e).toFixed(1)).join(' ')); if(t<1) zAnim=requestAnimationFrame(step); }; zAnim=requestAnimationFrame(step); }
-function zoomTo(i){ if(!geo)return; play(false); const {N,n,vb,FDc}=geo; zI=(i+n)%n; const o=N[zI], d=FDc[zI]||[plain(C().flow[zI]),plain(C().flow[zI]),'',''];
- const t=o.top, w=vb[2]*0.42, h=w*vb[3]/vb[2]; tweenVB([t[0]-w*0.34,t[1]-h*0.42,w,h]);
+function zoomTo(i){ if(!geo)return; play(false); const {N,n,vb,FDc}=geo; const vis=geo.shown+1; zI=((i%vis)+vis)%vis; const o=N[zI], d=FDc[zI]||[plain(C().flow[zI]),plain(C().flow[zI]),'',''];
+ const t=o.top, w=Math.min(geo.cam[2],vb[2]*0.42), h=w*vb[3]/vb[2]; tweenVB([t[0]-w*0.34,t[1]-h*0.42,w,h]);
  document.querySelectorAll('#lvStage .blk').forEach((b,j)=>{b.classList.toggle('dim',j!==zI);b.classList.toggle('open',j===zI)});
  const p=$('#lvZ'); p.hidden=false; p.classList.remove('in'); void p.offsetWidth; p.classList.add('in');
- p.innerHTML=`<div class="zh"><span class="tagx">Block ${zI+1} / ${n}</span><button id="lvZx" aria-label="Zoom out">✕ Zoom out</button></div>
+ p.innerHTML=`<div class="zh"><span class="tagx">Block ${zI+1} / ${geo.shown+1}</span><button id="lvZx" aria-label="Zoom out">✕ Zoom out</button></div>
  <h4>${esc(d[0])}</h4><p class="zl">${esc(C().flow[zI])}</p>
  <p class="zd l1"><b>Definition.</b> ${esc(d[1])}</p>
  ${EN()?'':`<div class="ztl l2"><p class="ki">తెలుగు</p><p class="te">${esc(d[2])}</p></div>`}
  ${d[3]?`<pre class="zex l3">${esc(d[3])}</pre>`:''}
  <div class="znav"><button id="lvZp">← Prev block</button><button id="lvZr">🔊 Read</button><button id="lvZn">Next block →</button></div>`;
  p.querySelector('#lvZx').focus({preventScroll:true}); }
-function zoomOut(){ if(zI<0||!geo)return; zI=-1; stopVoice(); tweenVB(geo.vb); document.querySelectorAll('#lvStage .blk').forEach(b=>b.classList.remove('dim','open')); const p=$('#lvZ'); p.hidden=true; p.innerHTML=''; }
+function zoomOut(){ if(zI<0||!geo)return; zI=-1; stopVoice(); tweenVB(geo.cam); document.querySelectorAll('#lvStage .blk').forEach(b=>b.classList.remove('dim','open')); const p=$('#lvZ'); p.hidden=true; p.innerHTML=''; }
 function readZoom(){ if(zI<0)return; const d=geo.FDc[zI]; if(!d)return; say([{lang:'en',text:d[0]+'. '+d[1]},{lang:'te',text:EN()?'':d[2]}],()=>{}); }
 lv.addEventListener('click',e=>{ const t=e.target;
  if(t.closest('#lvZx')) return zoomOut();
  if(t.closest('#lvZp')) return zoomTo(zI-1);
  if(t.closest('#lvZn')) return zoomTo(zI+1);
  if(t.closest('#lvZr')) return readZoom();
- const b=t.closest('#lvStage .blk'); if(b){ e.stopPropagation(); zoomTo(+b.dataset.i); } });
+ const b=t.closest('#lvStage .blk'); if(b&&!b.closest('.hid')){ e.stopPropagation(); zoomTo(+b.dataset.i); } });
 lv.addEventListener('keydown',e=>{ const b=e.target.closest&&e.target.closest('#lvStage .blk'); if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();zoomTo(+b.dataset.i)} },true);
 
 /* ---------- events ---------- */
