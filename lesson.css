@@ -109,3 +109,30 @@
 @media(max-width:1100px){.lgrid{grid-template-columns:minmax(0,1fr) 320px}.lside{display:none}}
 @media(max-width:780px){.lgrid{display:block;overflow:auto}.lcol{overflow:visible;margin-bottom:12px}.stagebox svg{height:240px}.metrics{right:10px;top:52px}.sctl{top:10px}.stagebox{padding-top:96px}.stp span{display:none}}
 @media(prefers-reduced-motion:reduce){#lv *{animation:none!important;transition:none!important}}
+
+/* zoom-in on a block */
+#lvStage .blk{cursor:zoom-in;outline:none}
+#lvStage .blk:focus-visible .ft{stroke:var(--lgrd);stroke-width:3}
+#lvStage .blk:hover .lid{transform:translateY(-4px)}
+.lid{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.blk.open .lid{transform:translateY(-26px)}
+.blk.open .ft{fill:light-dark(#fff3c4,#6a5a12)}
+.blk.dim{opacity:.22;transition:opacity .5s,transform .5s}
+.spark{fill:light-dark(#f1c27d,#ffd479);opacity:0}
+.blk.open .spark{animation:spark 1.4s ease-out infinite}
+@keyframes spark{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translateY(-38px)}}
+.stagebox:has(.zpanel:not([hidden])){min-height:520px}
+.zpanel{position:absolute;right:10px;top:56px;bottom:30px;width:min(360px,48%);overflow:auto;background:var(--lpan);border:1.5px solid var(--lin);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0003}
+.zpanel.in{animation:zp .45s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes zp{from{opacity:0;transform:translateX(30px) scale(.96)}}
+.zpanel .zh{display:flex;justify-content:space-between;align-items:center}
+.zpanel h4{margin:8px 0 2px;font:700 18px/1.3 "JetBrains Mono",monospace}
+.zpanel .zl{margin:0 0 8px;font-size:11.5px;color:var(--lsoft)}
+.zpanel .zd{margin:0 0 8px;font-size:13.5px}
+.zpanel .ztl{background:var(--lpur);border:1.5px solid var(--lln);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+.zpanel .ztl .ki{font-size:10.5px;font-weight:700;color:var(--lsoft);margin:0}.zpanel .ztl .te{margin:0;font-size:14px}
+.zex{margin:0 0 8px;background:light-dark(#2b2520,#0e0c09);color:#f3eee3;border-radius:9px;padding:8px 10px;font:12px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+.zpanel .l1,.zpanel .l2,.zpanel .l3{animation:rise .5s both}.zpanel .l2{animation-delay:.12s}.zpanel .l3{animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.znav{display:flex;gap:6px;flex-wrap:wrap}.znav button{flex:1}
+@media(max-width:780px){.zpanel{position:static;width:auto;margin:8px;box-shadow:none}}

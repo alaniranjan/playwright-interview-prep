@@ -116,6 +116,9 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 .page.cur{transform:none;opacity:1}
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}#side{position:fixed;top:0;bottom:0;left:0;width:min(310px,86vw);z-index:15;transform:translateX(-105%);transition:transform .35s;box-shadow:8px 0 30px #0006}#side.open{transform:none}.shell.noside #side{display:block}}
 @media(max-width:600px){.appbar .pg{display:none}.page{padding:0 0 50px}.sheet{padding-left:44px;margin:0;border-radius:0}.sheet::before{left:4px}.sheet{background-image:linear-gradient(90deg,transparent 36px,var(--margin) 36px,var(--margin) 38px,transparent 38px),repeating-linear-gradient(var(--bg) 0 29px,var(--line) 29px 30px)}table{font-size:15px}}
+.langsel{font:inherit;font-size:15px;min-height:40px;border:2px solid var(--ink);border-radius:20px;padding:2px 10px;background:var(--bg);color:var(--ink);flex:none}
+.en-only .te,.en-only .tbox,.en-only .tcol,.en-only .tlab{display:none!important}
+@media(max-width:600px){.langsel{max-width:120px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="lesson.css">
@@ -134,6 +137,7 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 <span class="ttl" id="ttl">Contents</span>
 <span class="pg" id="pg"></span>
 <button id="pprev" aria-label="Previous page">◀</button><button id="pnext" aria-label="Next page">▶</button>
+<select class="langsel" id="langSel" aria-label="Content language"><option value="both">English + తెలుగు</option><option value="en">English only</option></select>
 <button id="theme" aria-label="Switch colour theme">Dark</button>
 <button id="closeBook" aria-label="Close the book">Close</button>
 </header>
@@ -159,6 +163,7 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 <script src="data1.js"></script>
 <script src="data2.js"></script>
 <script src="data3.js"></script>
+<script src="defs.js"></script>
 <script src="lesson.js" defer></script>
 <script>
 {
@@ -177,17 +182,17 @@ CHS.forEach((c,ci)=>{
  const s=document.createElement('section');s.className='page';s.dataset.key='c'+c.id;s.dataset.title=`Ch ${c.id} · ${c.t}`;
  let n=0;const H=(t)=>`<h3><span class="n">${++n}</span><span class="hl">${t}</span></h3>`;
  const flow=c.flow.map((f,i)=>`<div class="fn"><span class="num">${i+1}</span>${fmt(f)}</div>`).join('<div class="fa"></div>');
- const table=c.table?`<div class="scroll"><table><thead><tr>${c.table.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.table.r.map(r=>`<tr>${r.map((d,j)=>`<td${j===r.length-1&&c.table.h[j]==='Telugu'?' class="te"':''}>${fmt(d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+ const table=c.table?`<div class="scroll"><table><thead><tr>${c.table.h.map(h=>`<th${h==='Telugu'?' class="tcol"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.table.r.map(r=>`<tr>${r.map((d,j)=>`<td${c.table.h[j]==='Telugu'?' class="te tcol"':''}>${fmt(d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
  const qs=c.qs.map((q,qi)=>`<div class="qa" data-qk="${c.id}"><b><span class="ref">${esc(q.r)}</span>Q${qi+1}. ${fmt(q.q)}</b>
   <button class="xbtn" data-lesson="${c.id}:${qi}">▶ Animated lesson + voice</button><div class="ans"><p style="margin:4px 0">${fmt(q.a)}</p><p class="te" style="margin:4px 0"><b>తెలుగు:</b> ${fmt(q.te)}</p>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${q.fu?`<p class="fu"><b>Follow-up:</b> ${fmt(q.fu)}</p>`:''}</div></div>`).join('');
  s.innerHTML=`<div class="sheet"><div class="top"><span>Playwright Interview Prep</span><span>Chapter ${c.id} of ${CHS.length}</span><span>${c.qs.length} questions</span></div>
  <h2>${mark(c.p)} Chapter ${c.id} — ${esc(c.t)}</h2>
  ${H('Topic introduction')}
- <div class="grid2"><div class="box"><span class="tag">English</span><p style="margin:0">${fmt(c.en)}</p></div><div class="box b-pink"><span class="tag">తెలుగు</span><p class="te" style="margin:0">${fmt(c.te)}</p></div></div>
+ <div class="grid2"><div class="box"><span class="tag">English</span><p style="margin:0">${fmt(c.en)}</p></div><div class="box b-pink tbox"><span class="tag">తెలుగు</span><p class="te" style="margin:0">${fmt(c.te)}</p></div></div>
  ${c.tip?`<div class="box b-yel"><b>Remember:</b> ${fmt(c.tip)}</div>`:''}
  ${H('Animated flow')}
  <div class="grid2"><div><div class="flow" data-flow>${flow}</div><div class="ctrl" style="justify-content:center"><button data-fplay>Pause flow</button></div></div>
- <div class="box b-blu" style="align-self:start"><b>How to read it</b><p class="te" style="margin:4px 0 0">${fmt(c.flowTe)}</p></div></div>
+ <div class="box b-blu tbox" style="align-self:start"><b>How to read it</b><p class="te" style="margin:4px 0 0">${fmt(c.flowTe)}</p></div></div>
  ${table?H('Quick comparison')+table:''}
  ${H('Interview questions & answers')}
  <p class="mk" style="margin:0">Tap a question to zoom in, write your own answer, then check the model answer.</p>
@@ -258,6 +263,12 @@ document.addEventListener('keydown',e=>{if(!$('#app').classList.contains('show')
 $('#book').addEventListener('click',()=>{$('#book').classList.add('open');
  setTimeout(()=>{$('#app').classList.add('show');$('#app').removeAttribute('aria-hidden');const k=store.get('page','contents');const i=Math.max(0,PG.findIndex(p=>p.dataset.key===k));cur=-1;goTo(i,true);$('#cover').classList.add('gone')},reduce?0:1250)});
 $('#closeBook').addEventListener('click',()=>{$('#cover').classList.remove('gone');$('#app').classList.remove('show');$('#app').setAttribute('aria-hidden','true');setTimeout(()=>$('#book').classList.remove('open'),reduce?0:350)});
+
+/* content language: English only / English + Telugu */
+window.PWI_LANG=store.get('lang','both');
+const applyLang=v=>{window.PWI_LANG=v;store.set('lang',v);document.documentElement.classList.toggle('en-only',v==='en');document.querySelectorAll('.langsel').forEach(s=>s.value=v);document.dispatchEvent(new CustomEvent('pwi-lang',{detail:v}))};
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('langsel')){applyLang(e.target.value);toast(e.target.value==='en'?'English only':'English + తెలుగు')}});
+window.applyLang=applyLang;applyLang(window.PWI_LANG);
 
 /* theme */
 const root=document.documentElement;

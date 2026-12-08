@@ -7,6 +7,7 @@ const fmt = s => esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+
 const plain = s => String(s).replace(/\*\*|`/g,'').replace(/[→·]/g,', ').replace(/\s+/g,' ').trim();
 const store = {get(k,d){try{const v=localStorage.getItem('pwi_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pwi_'+k,JSON.stringify(v))}catch(e){}}};
 const COLORS = ['#c9a25a','#7aa35b','#d6894e','#5f86c4','#8a63d2','#c4566e','#3f9a8f','#9a8b3f','#6a7896'];
+const EN = () => window.PWI_LANG==='en';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const seen = store.get('seen', {}), rc = store.get('rc', {});
 
@@ -14,7 +15,7 @@ const seen = store.get('seen', {}), rc = store.get('rc', {});
 const lv = document.createElement('div'); lv.id = 'lv'; lv.setAttribute('role','dialog'); lv.setAttribute('aria-modal','true'); lv.setAttribute('aria-label','Question lesson');
 lv.innerHTML = `
 <header class="lbar"><span class="brand">Playwright Interview Prep · Lessons</span>
-<button class="pill" id="lvAll">Notebook</button><button id="lvClose" aria-label="Close lesson">✕ Close</button></header>
+<select class="langsel" aria-label="Content language" style="font:600 13px 'JetBrains Mono',monospace;min-height:36px;border:1.5px solid var(--lln);border-radius:9px;background:var(--lpan);color:var(--lin)"><option value="both">English + తెలుగు</option><option value="en">English only</option></select><button class="pill" id="lvAll">Notebook</button><button id="lvClose" aria-label="Close lesson">✕ Close</button></header>
 <div class="lgrid">
  <aside class="lcol lside" aria-label="Chapters and questions"><h4>Course <span>143 lessons</span></h4><div id="lvTree"></div><div class="lprog"><span>PROGRESS</span><span id="lvProg"></span></div></aside>
  <main class="lcol lmain">
@@ -24,7 +25,7 @@ lv.innerHTML = `
   <div class="stagebox"><div class="metrics" id="lvMet"></div>
    <div class="sctl"><button id="lvReplay">↻ Replay</button><button id="lvPlay">▶ Play</button></div>
    <div id="lvStage"></div>
-   <div class="legend"><span><i style="background:#f1c27d"></i>request</span><span><i style="background:#a9d18e"></i>response</span><span><i style="background:var(--lgr)"></i>current step</span></div></div>
+   <div class="legend"><span><i style="background:#f1c27d"></i>request</span><span><i style="background:#a9d18e"></i>response</span><span><i style="background:var(--lgr)"></i>current step</span><span>👆 tap any block to zoom in</span></div><div class="zpanel" id="lvZ" hidden></div></div>
   <div class="stepper"><div class="hd"><span style="color:var(--lin);font-weight:700">IN THIS LESSON</span><span id="lvCount"></span></div><div class="track" id="lvTrack"></div></div>
  </main>
  <aside class="lcol lright">
@@ -49,7 +50,7 @@ function buildSteps(c,q){
  const S=[{lab:'Question',tag:'setup',title:'What are they asking?',html:`<p class="stext">${fmt(q.q)}</p><p class="stext" style="color:var(--lsoft)">Interviewers ask this to check you understand <b>${esc(c.t)}</b>. Listen to each step, then try saying the answer yourself.</p>`,say:plain(q.q)}];
  sentences(q.a).forEach((s,i)=>S.push({lab:short(s,i),tag:'answer',title:`Point ${i+1}`,html:`<p class="stext">${fmt(s)}</p>`,say:plain(s)}));
  if(q.code) S.push({lab:'Code',tag:'code',title:'See it in code',html:`<p class="stext">Type this yourself — don't copy. Each line does one job.</p><pre class="scode">${esc(q.code)}</pre>`,say:'Here is the code. Read it line by line, then type it yourself without copying.'});
- S.push({lab:'తెలుగు',tag:'telugu',title:'తెలుగులో అర్థం',html:`<p class="stext te">${fmt(q.te)}</p>`,say:'Now the same idea in Telugu.',te:plain(q.te)});
+ if(!EN()) S.push({lab:'తెలుగు',tag:'telugu',title:'తెలుగులో అర్థం',html:`<p class="stext te">${fmt(q.te)}</p>`,say:'Now the same idea in Telugu.',te:plain(q.te)});
  if(q.fu) S.push({lab:'Follow-up',tag:'follow-up',title:'Be ready for the follow-up',html:`<p class="stext">${fmt(q.fu)}</p>`,say:plain(q.fu)});
  S.push({lab:'Recap',tag:'recap',title:'Say it in one breath',html:`<p class="stext">${fmt(sentences(q.a)[0])}</p><p class="stext" style="color:var(--lsoft)">Close the lesson and answer it aloud in 30 seconds. Then open the next question.</p>`,say:'Recap. '+plain(sentences(q.a)[0])+' Now close your eyes and say it in your own words.'});
  return S;
@@ -62,7 +63,7 @@ const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
 function block(x,y,w,d,h,cls){
  const P=(a,b,c)=>iso(a,b,c);
  const top=[P(x,y,h),P(x+w,y,h),P(x+w,y+d,h),P(x,y+d,h)], left=[P(x,y+d,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x,y+d,h)], right=[P(x+w,y,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x+w,y,h)];
- return `<path class="ft" d="M${pts(top)}Z"/><path class="fl" d="M${pts(left)}Z"/><path class="fr" d="M${pts(right)}Z"/>`;
+ return `<path class="fl" d="M${pts(left)}Z"/><path class="fr" d="M${pts(right)}Z"/><g class="lid"><path class="ft" d="M${pts(top)}Z"/></g>`;
 }
 function labelLines(s){ const t=plain(s).split(/\s*[·(?]/)[0].replace(/^\d+\s*/,''); const L=[]; let cur=''; for(const x of t.split(' ')){ if((cur+' '+x).trim().length>14 && cur){L.push(cur);cur=x}else cur=(cur+' '+x).trim(); } if(cur)L.push(cur); if(L.length>3){L.length=3;L[2]=L[2].slice(0,9)+'…'} return L; }
 let geo=null;
@@ -74,7 +75,9 @@ function buildStage(c){
  const vb=[minX-130,minY-60,maxX-minX+260,maxY-minY+150];
  const wires=[]; for(let i=0;i<n-1;i++){ const a=N[i],b=N[i+1]; const A=iso(a.cx,a.cy,a.first?a.h:0.02),B=iso(b.cx,b.cy,0.02); wires.push(`M${A[0].toFixed(1)} ${A[1].toFixed(1)} L${B[0].toFixed(1)} ${B[1].toFixed(1)}`); }
  const people=(o)=>{ let s=''; [[0.6,0.7,'#f1c27d'],[1.3,0.5,'#a9d18e'],[1.0,1.5,'#d6894e'],[1.9,1.4,'#a9d18e'],[0.5,1.8,'#f1c27d']].forEach(([a,b,col])=>{const p=iso(o.x+a,o.y+b,o.h);s+=`<g class="person"><rect class="bd" x="${(p[0]-4.5).toFixed(1)}" y="${(p[1]-15).toFixed(1)}" width="9" height="14" rx="4" fill="${col}"/><circle class="hd" cx="${p[0].toFixed(1)}" cy="${(p[1]-19).toFixed(1)}" r="4.5"/></g>`}); return s; };
- const blocks=N.map((o,i)=>{ const L=labelLines(c.flow[i]); const m=o.mid; return `<g class="blk${o.first?' plate':''}" data-i="${i}"><ellipse class="ring" cx="${o.top[0].toFixed(1)}" cy="${o.top[1].toFixed(1)}" rx="${(T*1.4).toFixed(0)}" ry="${(T*0.8).toFixed(0)}"/>${block(o.x,o.y,o.w,o.d,o.h)}${o.first?people(o):''}${L.map((t,j)=>`<text class="bt" x="${m[0].toFixed(1)}" y="${(m[1]+18+j*13).toFixed(1)}">${esc(t)}</text>`).join('')}</g>`; }).join('');
+ const FDc=(window.FD||{})[c.id]||[];
+ const blocks=N.map((o,i)=>{ const L=labelLines(FDc[i]?FDc[i][0]:c.flow[i]); const m=o.mid; const sp=[0.3,0.55,0.8].map((f,j)=>{const p=iso(o.x+o.w*f,o.y+o.d*(1-f),o.h);return `<circle class="spark" style="animation-delay:${j*0.35}s" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`}).join('');
+ return `<g class="blk${o.first?' plate':''}" data-i="${i}" role="button" tabindex="0" aria-label="Zoom in: ${esc(FDc[i]?FDc[i][0]:c.flow[i])}">${sp}<ellipse class="ring" cx="${o.top[0].toFixed(1)}" cy="${o.top[1].toFixed(1)}" rx="${(T*1.4).toFixed(0)}" ry="${(T*0.8).toFixed(0)}"/>${block(o.x,o.y,o.w,o.d,o.h)}${o.first?people(o):''}${L.map((t,j)=>`<text class="bt" x="${m[0].toFixed(1)}" y="${(m[1]+18+j*13).toFixed(1)}">${esc(t)}</text>`).join('')}</g>`; }).join('');
  const lastTop=N[n-1].top, firstTop=N[0].top;
  const ui=`<g transform="translate(${(vb[0]+12).toFixed(0)},${(vb[1]+vb[3]-112).toFixed(0)})"><g class="ui float"><rect class="win" width="112" height="70" rx="8"/><circle cx="11" cy="10" r="3" fill="#e0457b"/><circle cx="21" cy="10" r="3" fill="#f1c27d"/><circle cx="31" cy="10" r="3" fill="#a9d18e"/><rect class="ln k" x="10" y="22" width="34" height="5" rx="2"/><rect class="ln" x="48" y="22" width="50" height="5" rx="2"/><rect class="ln s" x="18" y="34" width="62" height="5" rx="2"/><rect class="ln" x="18" y="46" width="44" height="5" rx="2"/><rect class="ln k" x="10" y="58" width="28" height="5" rx="2"/></g></g>
  <g transform="translate(${(vb[0]+vb[2]-100).toFixed(0)},${(vb[1]+vb[3]-104).toFixed(0)})"><g class="ui float d2"><rect class="win" width="88" height="62" rx="8"/><rect class="bar" x="12" y="18" width="12" height="34" rx="2"/><rect class="bar b2" x="30" y="10" width="12" height="42" rx="2"/><rect class="bar b3" x="48" y="24" width="12" height="28" rx="2"/><rect class="bar" x="66" y="14" width="12" height="38" rx="2"/></g></g>`;
@@ -87,7 +90,7 @@ function buildStage(c){
  <g class="chk" id="lvChk" style="opacity:0" transform="translate(${(firstTop[0]+70).toFixed(0)},${(firstTop[1]-70).toFixed(0)})"><circle r="13"/><path d="M-6 0l4 4 8-8"/></g>
  <g class="cur" id="lvCur"><g class="arrow"><path d="M0 0 L0 18 L5 13 L9 22 L12 20 L8 12 L15 12 Z" fill="var(--lpan)" stroke="var(--lin)" stroke-width="1.4" stroke-linejoin="round"/></g><circle class="rip" cx="0" cy="0" r="12"/></g>
  </svg>`;
- geo={N,n};
+ geo={N,n,vb,FDc};
 }
 function paintStage(k,total){
  if(!geo) return; const {N,n}=geo; const a=Math.round(k*(n-1)/Math.max(1,total-1));
@@ -108,7 +111,8 @@ const synth=window.speechSynthesis; let voices=[];
 const loadVoices=()=>{try{voices=synth?synth.getVoices():[]}catch(e){voices=[]} vnote()};
 if(synth){loadVoices(); synth.onvoiceschanged=loadVoices;}
 const pick=lang=>voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==='te'?'te':'en-in'))||(lang==='en'?voices.find(v=>/^en[-_](gb|us)/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang)):null);
-function vnote(){ const m=$('#lvVoice')?.value; let t=''; if(!synth) t='This browser has no speech voice — captions only.'; else if((m==='both'||m==='te')&&!pick('te')) t='No Telugu voice on this device, so Telugu shows as text. (Android/Chrome usually has one under Settings › Text-to-speech.)'; else t='Press ▶ Play: each step is read aloud and moves on by itself.'; const e=$('#lvVnote'); if(e) e.textContent=t; }
+function voiceOpts(){ const v=$('#lvVoice'); if(!v)return; [...v.options].forEach(o=>{ if(o.value==='both'||o.value==='te'){o.disabled=EN();o.hidden=EN()} }); if(EN()&&(v.value==='both'||v.value==='te')) v.value='en'; }
+function vnote(){ voiceOpts(); const m=$('#lvVoice')?.value; let t=''; if(!synth) t='This browser has no speech voice — captions only.'; else if((m==='both'||m==='te')&&!pick('te')) t='No Telugu voice on this device, so Telugu shows as text. (Android/Chrome usually has one under Settings › Text-to-speech.)'; else t='Press ▶ Play: each step is read aloud and moves on by itself.'; const e=$('#lvVnote'); if(e) e.textContent=t; }
 let playing=false, utterTimer=null, token=0;
 function stopVoice(){ token++; clearTimeout(utterTimer); try{synth&&synth.cancel()}catch(e){} $('#lvCard')?.classList.remove('speak'); }
 function say(parts,done){ const my=++token; const mode=$('#lvVoice').value; const rate=+$('#lvRate').value;
@@ -133,16 +137,16 @@ function load(ci,qi,autoplay){ stopVoice(); cI=ci;qI=qi;k=0; const c=C(),q=Q(); 
  $('#lvTitle').textContent=q.q;
  const mins=Math.max(2,Math.round(STEPS.reduce((s,x)=>s+(x.say||'').length+(x.te||'').length,0)/700));
  $('#lvChips').innerHTML=`<span class="chip">⏱ ${mins} min</span><span class="chip g">${c.p===3?'Must-know':'High priority'}</span><span class="chip p">${STEPS.length} steps</span>`;
- $('#lvSub').textContent=`Ref ${q.r} in your question bank photos · English + తెలుగు · voice narration`;
+ $('#lvSub').textContent=`Ref ${q.r} in your question bank photos · ${EN()?'English':'English + తెలుగు'} · voice narration`;
  $('#lvMet').innerHTML=`<div class="met">CHAPTER<b>${c.id} / ${CH.length}</b></div><div class="met">QUESTION<b>${qi+1} / ${c.qs.length}</b></div><div class="met">REF<b>${esc(q.r)}</b></div><div class="met">HAS CODE<b>${q.code?'Yes':'No'}</b></div>`;
  $('#lvLearn').innerHTML=c.rev.map((r,ri)=>`<label><input type="checkbox" data-lr="c${c.id}r${ri}"${rc['c'+c.id+'r'+ri]?' checked':''}>${fmt(r)}</label>`).join('');
- buildStage(c); tree(); go(0); if(autoplay) play(true); }
-function go(n){ stopVoice(); k=Math.max(0,Math.min(STEPS.length-1,n)); const s=STEPS[k], last=k===STEPS.length-1;
+ zI=-1; buildStage(c); tree(); go(0); if(autoplay) play(true); }
+function go(n){ if(zI>=0) zoomOut(); stopVoice(); k=Math.max(0,Math.min(STEPS.length-1,n)); const s=STEPS[k], last=k===STEPS.length-1;
  $('#lvTrack').innerHTML=STEPS.map((x,i)=>`<button class="stp${i<k?' done':''}${i===k?' cur':''}" data-st="${i}" aria-label="Step ${i+1}: ${esc(x.lab)}"><b>${i+1}</b><span>${esc(x.lab)}</span></button>`).join('');
  $('#lvCount').textContent=`Step ${k+1} of ${STEPS.length}`;
  const nextQ=qI<C().qs.length-1?'Next question':(cI<CH.length-1?'Next chapter':'Finish');
  $('#lvCard').innerHTML=`<div class="stephd"><span>STEP ${k+1} / ${STEPS.length}</span><span class="tagx">${esc(s.tag)}</span></div><h3>${esc(s.title)}</h3>${s.html}
- <div class="keyidea"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><div><p class="ki">KEY IDEA · తెలుగు</p><p class="te" style="margin:0;font-size:13.5px">${fmt(Q().te)}</p></div></div>
+ <div class="keyidea"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><div>${EN()?`<p class="ki">KEY IDEA</p><p style="margin:0;font-size:13.5px">${fmt(sentences(Q().a)[0])}</p>`:`<p class="ki">KEY IDEA · తెలుగు</p><p class="te" style="margin:0;font-size:13.5px">${fmt(Q().te)}</p>`}</div></div>
  <div class="nav2"><button id="lvBack"${k===0?' disabled':''}>← Back</button><button class="nx" id="lvNext"><span>${last?nextQ:'Next: '+esc(STEPS[k+1].lab)}</span><span>→</span></button></div>
  <div class="keys"><kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>`;
  paintStage(k,STEPS.length);
@@ -153,6 +157,34 @@ function play(on){ playing=on; $('#lvPlay').textContent=on?'❚❚ Pause':'▶ P
 function nextQ(){ if(qI<C().qs.length-1) load(cI,qI+1,playing); else if(cI<CH.length-1) load(cI+1,0,playing); else close(); }
 function open(ci,qi){ lv.classList.add('open'); document.body.style.overflow='hidden'; load(ci,qi,false); $('#lvClose').focus({preventScroll:true}); }
 function close(){ play(false); lv.classList.remove('open'); document.body.style.overflow=''; }
+
+
+/* ---------- zoom into a block ---------- */
+let zI=-1, zAnim=0;
+function tweenVB(to){ const svg=$('#lvStage svg'); if(!svg)return; const from=svg.getAttribute('viewBox').split(' ').map(Number); cancelAnimationFrame(zAnim);
+ if(reduce){svg.setAttribute('viewBox',to.map(v=>v.toFixed(1)).join(' '));return}
+ const t0=performance.now(), D=650, ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+ const step=now=>{ const t=Math.min(1,(now-t0)/D), e=ease(t); svg.setAttribute('viewBox',from.map((f,i)=>(f+(to[i]-f)*e).toFixed(1)).join(' ')); if(t<1) zAnim=requestAnimationFrame(step); }; zAnim=requestAnimationFrame(step); }
+function zoomTo(i){ if(!geo)return; play(false); const {N,n,vb,FDc}=geo; zI=(i+n)%n; const o=N[zI], d=FDc[zI]||[plain(C().flow[zI]),plain(C().flow[zI]),'',''];
+ const t=o.top, w=vb[2]*0.42, h=w*vb[3]/vb[2]; tweenVB([t[0]-w*0.34,t[1]-h*0.42,w,h]);
+ document.querySelectorAll('#lvStage .blk').forEach((b,j)=>{b.classList.toggle('dim',j!==zI);b.classList.toggle('open',j===zI)});
+ const p=$('#lvZ'); p.hidden=false; p.classList.remove('in'); void p.offsetWidth; p.classList.add('in');
+ p.innerHTML=`<div class="zh"><span class="tagx">Block ${zI+1} / ${n}</span><button id="lvZx" aria-label="Zoom out">✕ Zoom out</button></div>
+ <h4>${esc(d[0])}</h4><p class="zl">${esc(C().flow[zI])}</p>
+ <p class="zd l1"><b>Definition.</b> ${esc(d[1])}</p>
+ ${EN()?'':`<div class="ztl l2"><p class="ki">తెలుగు</p><p class="te">${esc(d[2])}</p></div>`}
+ ${d[3]?`<pre class="zex l3">${esc(d[3])}</pre>`:''}
+ <div class="znav"><button id="lvZp">← Prev block</button><button id="lvZr">🔊 Read</button><button id="lvZn">Next block →</button></div>`;
+ p.querySelector('#lvZx').focus({preventScroll:true}); }
+function zoomOut(){ if(zI<0||!geo)return; zI=-1; stopVoice(); tweenVB(geo.vb); document.querySelectorAll('#lvStage .blk').forEach(b=>b.classList.remove('dim','open')); const p=$('#lvZ'); p.hidden=true; p.innerHTML=''; }
+function readZoom(){ if(zI<0)return; const d=geo.FDc[zI]; if(!d)return; say([{lang:'en',text:d[0]+'. '+d[1]},{lang:'te',text:EN()?'':d[2]}],()=>{}); }
+lv.addEventListener('click',e=>{ const t=e.target;
+ if(t.closest('#lvZx')) return zoomOut();
+ if(t.closest('#lvZp')) return zoomTo(zI-1);
+ if(t.closest('#lvZn')) return zoomTo(zI+1);
+ if(t.closest('#lvZr')) return readZoom();
+ const b=t.closest('#lvStage .blk'); if(b){ e.stopPropagation(); zoomTo(+b.dataset.i); } });
+lv.addEventListener('keydown',e=>{ const b=e.target.closest&&e.target.closest('#lvStage .blk'); if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();zoomTo(+b.dataset.i)} },true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-lesson]'); if(!b)return; e.preventDefault(); e.stopPropagation(); const [c,q]=b.dataset.lesson.split(':').map(Number); open(CH.findIndex(x=>x.id===c),q); },true);
@@ -168,10 +200,13 @@ lv.addEventListener('click',e=>{ const t=e.target;
 });
 lv.addEventListener('change',e=>{ const r=e.target.dataset.lr; if(r){ rc[r]=e.target.checked; store.set('rc',rc); const o=document.querySelector(`input[data-r="${r}"]`); if(o)o.checked=e.target.checked; } if(e.target.id==='lvVoice'){ vnote(); if(playing){stopVoice();speakStep()} } });
 window.addEventListener('keydown',e=>{ if(!lv.classList.contains('open'))return; if(/SELECT|INPUT|TEXTAREA/.test(e.target.tagName))return; e.stopImmediatePropagation();
+ if(zI>=0){ if(e.key==='Escape'||e.key==='z'){zoomOut();return} if(e.key==='ArrowRight'){e.preventDefault();zoomTo(zI+1);return} if(e.key==='ArrowLeft'){e.preventDefault();zoomTo(zI-1);return} }
  if(e.key==='ArrowRight'){e.preventDefault(); k<STEPS.length-1?go(k+1):nextQ();}
  else if(e.key==='ArrowLeft'){e.preventDefault();go(k-1)}
  else if(e.key==='r'||e.key==='R'){play(false);go(0);play(true)}
  else if(e.key===' '){e.preventDefault();play(!playing)}
  else if(e.key==='Escape')close(); },true);
 vnote();
+document.addEventListener('pwi-lang',()=>{ vnote(); if(lv.classList.contains('open')){ const keep=k; load(cI,qI,false); go(Math.min(keep,STEPS.length-1)); } });
+lv.querySelectorAll('.langsel').forEach(x=>x.value=window.PWI_LANG||'both');
 }
