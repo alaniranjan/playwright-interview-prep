@@ -34,8 +34,9 @@ const G={
  cloud:'<path d="M-12 10a8 8 0 0 1-1-16 11 11 0 0 1 21-3 8 8 0 0 1 4 15z" class="gb"/><path d="M0 7V-4M-4 0l4-4 4 4"/>',
  rocket:'<path d="M0-19c8 6 9 18 5 26h-10c-4-8-3-20 5-26z" class="gb"/><circle cy="-6" r="3"/><path d="M-5 5l-7 6 3-9M5 5l7 6-3-9M-3 10l3 7 3-7"/>',
  terminal:'<rect x="-20" y="-14" width="40" height="28" rx="4" class="gt"/><path d="M-13-4l6 4-6 4M-3 7h11" style="stroke:#a9d18e"/>'};
-function glyphOn(o,kind){ const t=iso(o.cx,o.cy,o.ph); return `<g class="lid"><g transform="translate(${f(t[0])},${f(t[1]-36)}) scale(1.75)"><g class="glyph g-${kind}">${G[kind]}</g></g></g>`; }
-function pedestal(o,kind){ return box(o.x,o.y,o.w,o.d,o.ph)+glyphOn(o,kind); }
+function glyphOn(o,kind){ const t=iso(o.cx,o.cy,0); return `<g class="lid"><g transform="translate(${f(t[0])},${f(t[1]-34)}) scale(2.8)"><g class="glyph g-${kind}">${G[kind]}</g></g></g>`; }
+/* icon only: no platform underneath */
+function pedestal(o,kind){ const t=iso(o.cx,o.cy,0); return `<rect x="${f(t[0]-54)}" y="${f(t[1]-86)}" width="108" height="100" fill="transparent" stroke="none"/>`+glyphOn(o,kind); }
 const D={
  laptop(o){ const b=box(o.x,o.y,o.w,o.d,0.22); const x=o.x,y=o.y+0.15,w=o.w,z=0.22,H=1.55, P=(a,c)=>iso(x+a,y,z+c);
   const scr=[P(0,0),P(w,0),P(w,H),P(0,H)], inn=[P(0.14,0.14),P(w-0.14,0.14),P(w-0.14,H-0.14),P(0.14,H-0.14)];
@@ -60,8 +61,8 @@ const D={
   const sides=[]; for(let k=0;k<6;k++){ const p=pts[k],q=pts[(k+1)%6]; const nx=(p[1]+q[1])/2-o.cy+(p[0]+q[0])/2-o.cx; if(nx<=0.01) continue; sides.push(poly([iso(p[0],p[1],0),iso(q[0],q[1],0),iso(q[0],q[1],H),iso(p[0],p[1],H)], ((p[0]+q[0])/2-o.cx)>((p[1]+q[1])/2-o.cy)?'fr':'fl')); }
   const top=pts.map(p=>iso(p[0],p[1],H)); const t=iso(o.cx,o.cy,H);
   return sides.join('')+`<g class="lid">${poly(top,'ft')}<g transform="translate(${f(t[0])},${f(t[1])}) scale(0.9,0.55)"><g class="glyph"><circle r="12" class="gb"/><circle r="5"/><path d="M0-20v6M0 14v6M-20 0h6M14 0h6M-14-14l4 4M10 10l4 4M14-14l-4 4M-10 10l-4 4"/></g></g></g>`; },
- globe(o){ const b=box(o.x+0.3,o.y+0.3,o.w-0.6,o.d-0.6,0.35); const t=iso(o.cx,o.cy,0.35), r=T*0.95, cy=t[1]-r-4;
-  return b+`<g class="lid"><g transform="translate(${f(t[0])},${f(cy)})"><g class="globe"><circle r="${f(r)}" class="gl"/><ellipse rx="${f(r*0.42)}" ry="${f(r)}"/><path d="M${f(-r)} 0H${f(r)}M${f(-r*0.86)} ${f(-r*0.5)}H${f(r*0.86)}M${f(-r*0.86)} ${f(r*0.5)}H${f(r*0.86)}"/><path class="orb" d="M${f(-r*1.35)} ${f(r*0.2)}A${f(r*1.35)} ${f(r*0.45)} 0 0 0 ${f(r*1.35)} ${f(-r*0.2)}"/></g></g></g>`; },
+ globe(o){ const t=iso(o.cx,o.cy,0), r=T*1.05, cy=t[1]-r-6;
+  return `<rect x="${f(t[0]-r-10)}" y="${f(cy-r-10)}" width="${f(2*r+20)}" height="${f(2*r+24)}" fill="transparent" stroke="none"/><g class="lid"><g transform="translate(${f(t[0])},${f(cy)})"><g class="globe"><circle r="${f(r)}" class="gl"/><ellipse rx="${f(r*0.42)}" ry="${f(r)}"/><path d="M${f(-r)} 0H${f(r)}M${f(-r*0.86)} ${f(-r*0.5)}H${f(r*0.86)}M${f(-r*0.86)} ${f(r*0.5)}H${f(r*0.86)}"/><path class="orb" d="M${f(-r*1.35)} ${f(r*0.2)}A${f(r*1.35)} ${f(r*0.45)} 0 0 0 ${f(r*1.35)} ${f(-r*0.2)}"/></g></g></g>`; },
  users(o){ let s=box(o.x,o.y,o.w,o.d,0.4); [[0.7,0.8,'#f1c27d'],[1.5,0.6,'#a9d18e'],[1.1,1.7,'#d6894e'],[2.2,1.6,'#a9d18e'],[0.6,2.1,'#f1c27d']].forEach(([a,b,col])=>{const p=iso(o.x+a,o.y+b,0.4);s+=`<g class="person"><rect class="bd" x="${f(p[0]-5)}" y="${f(p[1]-16)}" width="10" height="15" rx="4.5" fill="${col}"/><circle class="hd" cx="${f(p[0])}" cy="${f(p[1]-21)}" r="5"/></g>`}); return `<g class="lid">${s}</g>`; }
 };
 const KINDS={
@@ -84,7 +85,7 @@ const KINDS={
 17:['clock','branch','pkg','terminal','chart','bell'],
 18:['chat','list','laptop','check','users','bulb'],
 19:['person','hex','db','docs','bulb','check']};
-const HEIGHT={laptop:1.8,browser:2.2,server:2.3,db:2.0,docs:0.9,hex:1.45,globe:2.3,users:0.6,check:1.6,clock:1.6,branch:1.6,lens:1.6,bell:1.6,bulb:1.6,gear:1.6,play:1.6,terminal:1.6,chart:1.6,person:1.6,pkg:1.6,click:1.6,form:1.6,tag:1.6,chat:1.6,tree:1.6,spin:1.6,eye:1.6,x:1.6,list:1.6,trash:1.6,link:1.6,cloud:1.6,rocket:1.6};
+const HEIGHT={laptop:1.8,browser:2.2,server:2.3,db:2.0,docs:0.9,hex:1.45,globe:2.1,users:0.6,check:1.5,clock:1.5,branch:1.5,lens:1.5,bell:1.5,bulb:1.5,gear:1.5,play:1.5,terminal:1.5,chart:1.5,person:1.5,pkg:1.5,click:1.5,form:1.5,tag:1.5,chat:1.5,tree:1.5,spin:1.5,eye:1.5,x:1.5,list:1.5,trash:1.5,link:1.5,cloud:1.5,rocket:1.5};
 const RULES=[
  [/git |git$|branch|commit|push|pull request|merge →|merge$/i,'branch'],
  [/npm|npx|--headed|--debug|repeat-each|command|terminal|reproduce/i,'terminal'],
@@ -104,5 +105,6 @@ const RULES=[
 function kindFor(text){ for(const [re,k] of RULES) if(re.test(text)) return k; return 'gear'; }
 function draw(o,kind){ return D[kind]?D[kind](o):pedestal(o,kind); }
 const kindOf=(ch,i,text)=>(KINDS[ch]&&KINDS[ch][i])||kindFor(text);
-return {kindFor, kindOf, draw, HEIGHT, iso, T};
+const isIcon=k=>!D[k]||k==='globe';
+return {kindFor, kindOf, draw, HEIGHT, iso, T, isIcon};
 })();

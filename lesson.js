@@ -107,7 +107,7 @@ function buildStage(c){
  const people=(o)=>{ let s=''; [[0.7,0.8,'#f1c27d'],[1.5,0.6,'#a9d18e'],[1.1,1.7,'#d6894e'],[2.2,1.6,'#a9d18e'],[0.6,2.1,'#f1c27d']].forEach(([a,b,col])=>{const p=iso(o.x+a,o.y+b,o.h);s+=`<g class="person"><rect class="bd" x="${(p[0]-5).toFixed(1)}" y="${(p[1]-16).toFixed(1)}" width="10" height="15" rx="4.5" fill="${col}"/><circle class="hd" cx="${p[0].toFixed(1)}" cy="${(p[1]-21).toFixed(1)}" r="5"/></g>`}); return s; };
  const blocks=N.map((o,i)=>{ const L=labelLines(o.name,22);
   const sp=[0.3,0.55,0.8].map((f,j)=>{const p=iso(o.x+o.w*f,o.y+o.d*(1-f),o.h);return `<circle class="spark" style="animation-delay:${j*0.35}s" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`}).join('');
-  const nm=L.join(' '), bot=iso(o.x+o.w,o.y+o.d,0), lx=iso(o.cx,o.cy,0)[0], ly=bot[1]+26;
+  const nm=L.join(' '), bot=iso(o.x+o.w,o.y+o.d,0), lx=iso(o.cx,o.cy,0)[0], ly=SH.isIcon(o.kind)?iso(o.cx,o.cy,0)[1]+46:bot[1]+26;
   const face=`<g class="chipL"><rect x="${(lx-nm.length*3.9-16).toFixed(1)}" y="${(ly-12).toFixed(1)}" width="${(nm.length*7.8+32).toFixed(1)}" height="24" rx="12"/><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}">${esc(nm)}</text></g>`;
   return `<g class="node" data-i="${i}"><g class="blk c${i%6} k-${o.kind}${o.kind==='users'?' plate':''}" data-i="${i}" role="button" tabindex="0" aria-label="Zoom in: ${esc(o.name)}">${sp}<ellipse class="ring" cx="${o.top[0].toFixed(1)}" cy="${o.top[1].toFixed(1)}" rx="${(T*1.6).toFixed(0)}" ry="${(T*0.9).toFixed(0)}"/>${SH.draw(o,o.kind)}${face}</g></g>`; }).join('');
  $('#lvStage').innerHTML=`<svg viewBox="${vb.map(v=>v.toFixed(0)).join(' ')}" role="img" aria-label="Animated isometric diagram of ${esc(c.t)}">
