@@ -118,6 +118,7 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 @media(max-width:600px){.appbar .pg{display:none}.page{padding:0 0 50px}.sheet{padding-left:44px;margin:0;border-radius:0}.sheet::before{left:4px}.sheet{background-image:linear-gradient(90deg,transparent 36px,var(--margin) 36px,var(--margin) 38px,transparent 38px),repeating-linear-gradient(var(--bg) 0 29px,var(--line) 29px 30px)}table{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="lesson.css">
 </head>
 <body>
 <div id="cover">
@@ -144,7 +145,7 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 <h1>Playwright Interview Prep</h1>
 <p>Every question from the 7-page LinkedIn <b>Automation Testing Question Bank</b>, answered for a 3-year QA Automation Engineer interview. <span class="te">ప్రతి question కి: English answer, సులభమైన తెలుగు explanation, code, follow-up questions.</span></p>
 <p class="mk">Markers: 🔥 Must-know · ⭐ High priority · (01.11) = page.question number in your photos. Swipe or use ◀ ▶ / arrow keys to turn pages. ☰ opens the chapter list. Tap any question to zoom in and practise answering it.</p>
-<div class="box b-grn"><b>Practice mode:</b> <span id="qTotal"></span> interview questions. Tap one, write your answer, then check the model answer.<div class="ctrl"><button class="pri" id="randQ">Random question</button><button id="randPW">Random Playwright (Ch 2–13)</button><button id="randOther">Random API / Git / CI / AI</button></div></div>
+<div class="box b-grn"><b>Practice mode:</b> <span id="qTotal"></span> interview questions. Tap one, write your answer, then check the model answer.<div class="ctrl"><button class="pri" data-lesson="1:0">▶ Start animated lessons</button><button id="randQ">Random question</button><button id="randPW">Random Playwright (Ch 2–13)</button><button id="randOther">Random API / Git / CI / AI</button></div></div>
 <div class="box b-yel dash"><b>Overall progress:</b> <span id="ovTxt">0%</span><div class="bar"><i id="ovBar"></i></div></div>
 <div class="grid2" id="toc"></div>
 <div class="box b-pink"><b>Before your first interview</b>
@@ -158,6 +159,7 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 <script src="data1.js"></script>
 <script src="data2.js"></script>
 <script src="data3.js"></script>
+<script src="lesson.js" defer></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -177,7 +179,7 @@ CHS.forEach((c,ci)=>{
  const flow=c.flow.map((f,i)=>`<div class="fn"><span class="num">${i+1}</span>${fmt(f)}</div>`).join('<div class="fa"></div>');
  const table=c.table?`<div class="scroll"><table><thead><tr>${c.table.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.table.r.map(r=>`<tr>${r.map((d,j)=>`<td${j===r.length-1&&c.table.h[j]==='Telugu'?' class="te"':''}>${fmt(d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
  const qs=c.qs.map((q,qi)=>`<div class="qa" data-qk="${c.id}"><b><span class="ref">${esc(q.r)}</span>Q${qi+1}. ${fmt(q.q)}</b>
-  <div class="ans"><p style="margin:4px 0">${fmt(q.a)}</p><p class="te" style="margin:4px 0"><b>తెలుగు:</b> ${fmt(q.te)}</p>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${q.fu?`<p class="fu"><b>Follow-up:</b> ${fmt(q.fu)}</p>`:''}</div></div>`).join('');
+  <button class="xbtn" data-lesson="${c.id}:${qi}">▶ Animated lesson + voice</button><div class="ans"><p style="margin:4px 0">${fmt(q.a)}</p><p class="te" style="margin:4px 0"><b>తెలుగు:</b> ${fmt(q.te)}</p>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${q.fu?`<p class="fu"><b>Follow-up:</b> ${fmt(q.fu)}</p>`:''}</div></div>`).join('');
  s.innerHTML=`<div class="sheet"><div class="top"><span>Playwright Interview Prep</span><span>Chapter ${c.id} of ${CHS.length}</span><span>${c.qs.length} questions</span></div>
  <h2>${mark(c.p)} Chapter ${c.id} — ${esc(c.t)}</h2>
  ${H('Topic introduction')}
