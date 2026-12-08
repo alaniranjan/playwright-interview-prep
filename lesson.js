@@ -91,26 +91,25 @@ function buildStage(c){
  const n=Math.min(c.flow.length,6), N=[];
  const FDc=(window.FD||{})[c.id]||[];
  for(let i=0;i<n;i++){ const z=(i%2)?1.2:-0.3; N.push({x:i*3.4+z,y:-i*3.4+z,first:i===0}); }
- N.forEach((o,i)=>{ o.w=o.first?3:2.3; o.d=o.first?3:2.3; o.h=o.first?0.4:1.75; o.x-=o.first?0.35:0; o.y-=o.first?0.35:0;
-  o.cx=o.x+o.w/2; o.cy=o.y+o.d/2; o.top=iso(o.cx,o.cy,o.h); o.face=iso(o.x+o.w,o.y+o.d,o.h*0.5);
-  const P=[[0,0,0],[o.w,0,0],[0,o.d,0],[o.w,o.d,0],[0,0,o.h],[o.w,o.d,o.h]].map(([a,b,z])=>iso(o.x+a,o.y+b,z));
-  o.box=[Math.min(...P.map(p=>p[0]))-30,Math.min(...P.map(p=>p[1]))-70,Math.max(...P.map(p=>p[0]))+30,Math.max(...P.map(p=>p[1]))+44];
-  o.name=FDc[i]?FDc[i][0]:plain(c.flow[i]); o.icon=iconFor(o.name+' '+c.flow[i]); });
+ const SH=window.PWI_SHAPES;
+ N.forEach((o,i)=>{ o.name=FDc[i]?FDc[i][0]:plain(c.flow[i]); o.kind=SH.kindOf(c.id,i,o.name+' · '+c.flow[i]);
+  const big=o.kind==='users'; o.w=big?3:2.3; o.d=big?3:2.3; o.ph=0.45; o.h=SH.HEIGHT[o.kind]||1.6; o.x-=big?0.35:0; o.y-=big?0.35:0;
+  o.cx=o.x+o.w/2; o.cy=o.y+o.d/2; o.top=iso(o.cx,o.cy,o.h);
+  const P=[[0,0,0],[o.w,0,0],[0,o.d,0],[o.w,o.d,0],[0,0,o.h],[o.w,o.d,o.h],[o.w/2,o.d/2,o.h+0.9]].map(([a,b,z])=>iso(o.x+a,o.y+b,z));
+  o.box=[Math.min(...P.map(p=>p[0]))-30,Math.min(...P.map(p=>p[1]))-60,Math.max(...P.map(p=>p[0]))+30,Math.max(...P.map(p=>p[1]))+48]; });
  const all=N.reduce((b,o)=>[Math.min(b[0],o.box[0]),Math.min(b[1],o.box[1]),Math.max(b[2],o.box[2]),Math.max(b[3],o.box[3])],[1e9,1e9,-1e9,-1e9]);
  const vb=[all[0]-60,all[1]-40,all[2]-all[0]+120,all[3]-all[1]+80];
  const wires=[], chips=[];
- for(let i=0;i<n-1;i++){ const a=N[i],b=N[i+1]; const A=iso(a.cx,a.cy,a.first?a.h:0.02),B=iso(b.cx,b.cy,0.02);
+ for(let i=0;i<n-1;i++){ const a=N[i],b=N[i+1]; const A=iso(a.cx,a.cy,a.kind==='users'?0.4:0.02),B=iso(b.cx,b.cy,0.02);
   wires.push(`M${A[0].toFixed(1)} ${A[1].toFixed(1)} L${B[0].toFixed(1)} ${B[1].toFixed(1)}`);
   const ex=FDc[i+1]&&FDc[i+1][3]?plain(FDc[i+1][3]):plain(c.flow[i+1]); const txt=ex.length>26?ex.slice(0,25)+'…':ex;
   chips.push({x:(A[0]+B[0])/2-10,y:(A[1]+B[1])/2-30,t:txt}); }
  const people=(o)=>{ let s=''; [[0.7,0.8,'#f1c27d'],[1.5,0.6,'#a9d18e'],[1.1,1.7,'#d6894e'],[2.2,1.6,'#a9d18e'],[0.6,2.1,'#f1c27d']].forEach(([a,b,col])=>{const p=iso(o.x+a,o.y+b,o.h);s+=`<g class="person"><rect class="bd" x="${(p[0]-5).toFixed(1)}" y="${(p[1]-16).toFixed(1)}" width="10" height="15" rx="4.5" fill="${col}"/><circle class="hd" cx="${p[0].toFixed(1)}" cy="${(p[1]-21).toFixed(1)}" r="5"/></g>`}); return s; };
- const blocks=N.map((o,i)=>{ const L=labelLines(o.name);
+ const blocks=N.map((o,i)=>{ const L=labelLines(o.name,22);
   const sp=[0.3,0.55,0.8].map((f,j)=>{const p=iso(o.x+o.w*f,o.y+o.d*(1-f),o.h);return `<circle class="spark" style="animation-delay:${j*0.35}s" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`}).join('');
-  const mid=iso(o.cx,o.cy,o.h*0.55), lx=mid[0], ly=o.first?o.box[3]-18:mid[1]+8;
-  const face = o.first
-   ? `<g class="chipL"><rect x="${(lx-L.join(' ').length*3.9-18).toFixed(1)}" y="${(ly-12).toFixed(1)}" width="${(L.join(' ').length*7.8+36).toFixed(1)}" height="24" rx="12"/><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}">${esc(L.join(' '))}</text></g>`
-   : `<g class="ico" transform="translate(${lx.toFixed(1)},${(o.top[1]+4).toFixed(1)})">${ICONS[o.icon]}</g>${L.map((t,j)=>`<text class="bt" x="${lx.toFixed(1)}" y="${(ly+12+j*14).toFixed(1)}">${esc(t)}</text>`).join('')}`;
-  return `<g class="node" data-i="${i}"><g class="blk c${i%6}${o.first?' plate':''}" data-i="${i}" role="button" tabindex="0" aria-label="Zoom in: ${esc(o.name)}">${sp}<ellipse class="ring" cx="${o.top[0].toFixed(1)}" cy="${o.top[1].toFixed(1)}" rx="${(T*1.6).toFixed(0)}" ry="${(T*0.9).toFixed(0)}"/>${block(o.x,o.y,o.w,o.d,o.h)}${o.first?people(o):''}${face}</g></g>`; }).join('');
+  const nm=L.join(' '), bot=iso(o.x+o.w,o.y+o.d,0), lx=iso(o.cx,o.cy,0)[0], ly=bot[1]+26;
+  const face=`<g class="chipL"><rect x="${(lx-nm.length*3.9-16).toFixed(1)}" y="${(ly-12).toFixed(1)}" width="${(nm.length*7.8+32).toFixed(1)}" height="24" rx="12"/><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}">${esc(nm)}</text></g>`;
+  return `<g class="node" data-i="${i}"><g class="blk c${i%6} k-${o.kind}${o.kind==='users'?' plate':''}" data-i="${i}" role="button" tabindex="0" aria-label="Zoom in: ${esc(o.name)}">${sp}<ellipse class="ring" cx="${o.top[0].toFixed(1)}" cy="${o.top[1].toFixed(1)}" rx="${(T*1.6).toFixed(0)}" ry="${(T*0.9).toFixed(0)}"/>${SH.draw(o,o.kind)}${face}</g></g>`; }).join('');
  $('#lvStage').innerHTML=`<svg viewBox="${vb.map(v=>v.toFixed(0)).join(' ')}" role="img" aria-label="Animated isometric diagram of ${esc(c.t)}">
  <defs><marker id="lvArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--lin)"/></marker>${wires.map((d,i)=>`<path id="lw${i}" d="${d}"/>`).join('')}</defs>
  <g id="lvWires">${wires.map((d,i)=>`<path class="wire" data-w="${i}" d="${d}"/>`).join('')}</g>

@@ -161,3 +161,23 @@
 .good .ki,.lright .ki{font-size:10.5px;font-weight:700;color:var(--lsoft);margin:0 0 2px}
 .chg{margin:0 0 10px;padding-left:4px;list-style:none;font-size:12.5px}.chg li::before{content:"◆ ";color:var(--lgrd);font-size:9px}
 @media(max-width:780px){.stagebox{padding-top:8px}.metrics{position:static;margin:52px 8px 0}.met:nth-child(n+4){display:none}.stagebox svg{height:260px}}
+
+/* meaning-based objects */
+.blk .scrn{fill:light-dark(#2f3b52,#0f1622);stroke:var(--lin);stroke-width:1.2}
+.blk .sl0,.blk .sl1,.blk .sl2{stroke-width:3;stroke-linecap:round}.blk .sl0{stroke:#c3a6e8}.blk .sl1{stroke:#a9d18e}.blk .sl2{stroke:#f1c27d}
+.blk .sblk{fill:light-dark(#dbe8fb,#2c4466);stroke:none;opacity:.85}
+.blk .key{stroke:var(--lin);stroke-width:1;opacity:.35;stroke-dasharray:4 3}
+.blk .rack{stroke:var(--lin);stroke-width:1.1;opacity:.55;fill:none}
+.blk .led0{fill:#a9d18e;stroke:var(--lin);stroke-width:.8}.blk .led1{fill:#f1c27d;stroke:var(--lin);stroke-width:.8}
+.blk .band{fill:none;stroke:var(--lin);stroke-width:1.2;opacity:.55}
+.blk .dl{stroke:var(--lin);stroke-width:1.6;opacity:.5;stroke-linecap:round}
+.glyph,.globe{fill:none;stroke:var(--lin);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.glyph .gb{fill:var(--lpan)}.glyph .gk{fill:var(--lin)}.glyph .gt{fill:light-dark(#2f3b52,#0f1622)}
+.g-check .gb{fill:light-dark(#d4e6bd,#3f5f30)}.g-clock .gb{fill:light-dark(#f7e7bf,#4a3d1c)}.g-lens .gb{fill:light-dark(#dbe8fb,#2c4466)}.g-bulb .gb{fill:light-dark(#fff1b8,#5c4c12)}.g-bell .gb{fill:light-dark(#f8d7df,#6b3443)}.g-branch .gb{fill:light-dark(#e6dcfa,#46386b)}
+.globe .gl{fill:light-dark(#cfe0f7,#22344f)}.globe .orb{stroke-dasharray:4 4;opacity:.7}
+.globe{animation:spin 9s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blk.on .glyph{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.g-x .gb{fill:light-dark(#f8d7df,#6b3443)}.g-chart .gb,.g-list .gb{fill:light-dark(#dbe8fb,#2c4466)}.g-person .gb,.g-chat .gb{fill:light-dark(#f7e7bf,#4a3d1c)}.g-pkg .gb{fill:light-dark(#f6d28f,#7a5a1e)}.g-click .gb,.g-form .gb{fill:light-dark(#e6dcfa,#46386b)}.g-tag .gb,.g-link .gb{fill:light-dark(#dbeccb,#3f5f30)}.g-tree .gb,.g-cloud .gb{fill:light-dark(#d6e6fb,#2c4466)}.g-spin .gb,.g-eye .gb{fill:light-dark(#fff1b8,#5c4c12)}.g-trash .gb,.g-rocket .gb{fill:light-dark(#f8d7df,#6b3443)}
+.g-spin .spinarc{animation:spin 1.4s linear infinite;transform-origin:center;transform-box:fill-box}
