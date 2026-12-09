@@ -52,7 +52,7 @@
 .stp.done b{background:var(--lgr)}.stp.cur b{background:var(--lgr);border-color:var(--lgrd);transform:scale(1.18);box-shadow:0 0 0 4px var(--lgr)}
 .stp.cur{color:var(--lin);font-weight:700!important}
 .stp span{text-align:center;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lright{display:flex;flex-direction:column;gap:12px;overflow:visible;background:none;border:0}
+.lright{display:flex;flex-direction:column;gap:12px;overflow:auto;padding-right:2px;background:none;border:0}
 .card{background:var(--lpan);border:1.5px solid var(--lln);border-radius:14px;padding:12px 14px}
 .stephd{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}
 .tagx{border:1.5px solid var(--lin);border-radius:999px;padding:0 8px;font-size:10.5px;background:var(--lyel);text-transform:uppercase}
@@ -181,3 +181,13 @@
 @keyframes bob{50%{transform:translateY(-4px)}}
 .g-x .gb{fill:light-dark(#f8d7df,#6b3443)}.g-chart .gb,.g-list .gb{fill:light-dark(#dbe8fb,#2c4466)}.g-person .gb,.g-chat .gb{fill:light-dark(#f7e7bf,#4a3d1c)}.g-pkg .gb{fill:light-dark(#f6d28f,#7a5a1e)}.g-click .gb,.g-form .gb{fill:light-dark(#e6dcfa,#46386b)}.g-tag .gb,.g-link .gb{fill:light-dark(#dbeccb,#3f5f30)}.g-tree .gb,.g-cloud .gb{fill:light-dark(#d6e6fb,#2c4466)}.g-spin .gb,.g-eye .gb{fill:light-dark(#fff1b8,#5c4c12)}.g-trash .gb,.g-rocket .gb{fill:light-dark(#f8d7df,#6b3443)}
 .g-spin .spinarc{animation:spin 1.4s linear infinite;transform-origin:center;transform-box:fill-box}
+
+.vacc{margin-top:10px;border-top:1.5px dashed var(--lln);padding-top:9px}
+.vacc h5{margin:0 0 6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--lsoft)}
+.accs{display:flex;gap:6px;margin-bottom:7px}
+.accs button,.vsam{font:600 12.5px "JetBrains Mono",monospace;min-height:36px;border:1.5px solid var(--lln);border-radius:9px;background:var(--lpan);color:var(--lin);padding:2px 10px;cursor:pointer}
+.accs button{flex:1}
+.accs button[aria-pressed="true"]{background:#d4e8c4;border-color:#4f7a3a;color:#24461a}
+#lvWho{flex:1;min-width:0;max-width:100%}
+.lright>.card{flex-shrink:0}
+@media(max-width:780px){.lright{overflow:visible}}

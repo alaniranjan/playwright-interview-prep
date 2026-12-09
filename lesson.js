@@ -31,7 +31,9 @@ lv.innerHTML = `
  <aside class="lcol lright">
   <div class="card" id="lvCard" aria-live="polite"></div>
   <div class="card"><div class="vrow"><select id="lvVoice" aria-label="Voice language"><option value="en">Voice: English</option><option value="both">English + తెలుగు</option><option value="te">తెలుగు only</option><option value="off">Voice off</option></select>
-   <select id="lvRate" aria-label="Speaking speed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.15">Fast</option></select></div><p class="vnote" id="lvVnote"></p></div>
+   <select id="lvRate" aria-label="Speaking speed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.15">Fast</option></select></div>
+   <div class="vacc"><h5>ENGLISH ACCENT</h5><div class="accs" role="radiogroup" aria-label="English accent"><button type="button" data-acc="en-in">🇮🇳 Indian</button><button type="button" data-acc="en-us">🇺🇸 US</button><button type="button" data-acc="en-gb">🇬🇧 UK</button></div>
+   <div class="vrow"><select id="lvWho" aria-label="English voice"></select><button type="button" id="lvSample" class="vsam">🔊 Sample</button></div></div><p class="vnote" id="lvVnote"></p></div>
   <div class="card learn"><h5>YOU'LL LEARN</h5><div id="lvLearn"></div></div>
  </aside>
 </div>`;
@@ -149,12 +151,24 @@ function paintStage(k,total){
 }
 
 /* ---------- voice ---------- */
+let ACC=store.get('acc','en-in'), WHO=store.get('who','');
 const synth=window.speechSynthesis; let voices=[];
-const loadVoices=()=>{try{voices=synth?synth.getVoices():[]}catch(e){voices=[]} vnote()};
+const loadVoices=()=>{try{voices=synth?synth.getVoices():[]}catch(e){voices=[]} fillWho(); vnote()};
+const norm=l=>(l||'').toLowerCase().replace('_','-');
+const accVoices=a=>voices.filter(v=>norm(v.lang).startsWith(a));
+const pickEn=()=>{ const list=accVoices(ACC); return list.find(v=>v.name===WHO)||list.find(v=>/google|natural|online|enhanced|premium/i.test(v.name))||list[0]
+  ||voices.find(v=>norm(v.lang).startsWith('en-in'))||voices.find(v=>/^en-(us|gb)/.test(norm(v.lang)))||voices.find(v=>/^en/.test(norm(v.lang)))||null; };
+const pick=lang=>lang==='te'?voices.find(v=>norm(v.lang).startsWith('te'))||null:pickEn();
+const ACCN={'en-in':'Indian English','en-us':'US English','en-gb':'UK English'};
+function fillWho(){ const sel=$('#lvWho'); if(!sel)return; document.querySelectorAll('[data-acc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acc===ACC));
+  const list=accVoices(ACC); sel.innerHTML=list.length?list.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}">${v.name.replace(/\s*\(.*\)$/,'')}${/female|veena|heera|samantha|zira|aria|jenny|neerja/i.test(v.name)?' ♀':/male|rishi|ravi|daniel|alex|david|guy|prabhat/i.test(v.name)?' ♂':''}</option>`).join(''):'<option value="">No '+ACCN[ACC]+' voice on this device</option>';
+  sel.disabled=!list.length; const cur=pickEn(); if(cur&&list.includes(cur)) sel.value=cur.name; }
+function sample(){ stopVoice(); if(!synth)return; const v=pickEn(); const u=new SpeechSynthesisUtterance(`Hi! This is the ${ACCN[ACC]} voice${v?', '+v.name.replace(/\s*\(.*\)$/,''):''}. Playwright waits for elements automatically, so your tests stay stable.`);
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=ACC; u.rate=+$('#lvRate').value; try{synth.speak(u)}catch(e){} }
 if(synth){loadVoices(); synth.onvoiceschanged=loadVoices;}
-const pick=lang=>voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==='te'?'te':'en-in'))||(lang==='en'?voices.find(v=>/^en[-_](gb|us)/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang)):null);
+
 function voiceOpts(){ const v=$('#lvVoice'); if(!v)return; [...v.options].forEach(o=>{ if(o.value==='both'||o.value==='te'){o.disabled=EN();o.hidden=EN()} }); if(EN()&&(v.value==='both'||v.value==='te')) v.value='en'; }
-function vnote(){ voiceOpts(); const m=$('#lvVoice')?.value; let t=''; if(!synth) t='This browser has no speech voice — captions only.'; else if((m==='both'||m==='te')&&!pick('te')) t='No Telugu voice on this device, so Telugu shows as text. (Android/Chrome usually has one under Settings › Text-to-speech.)'; else t='Press ▶ Play: each step is read aloud and moves on by itself.'; const e=$('#lvVnote'); if(e) e.textContent=t; }
+function vnote(){ voiceOpts(); const m=$('#lvVoice')?.value; let t=''; if(!synth) t='This browser has no speech voice — captions only.'; else if((m==='both'||m==='te')&&!pick('te')) t='No Telugu voice on this device, so Telugu shows as text. (Android/Chrome usually has one under Settings › Text-to-speech.)'; else if(m!=='off'&&m!=='te'&&!accVoices(ACC).length) t=`No ${ACCN[ACC]} voice on this device, so another English voice is used. (Indian English: Mac/iPhone have Rishi & Veena, Windows has Heera & Ravi, Android has it under Text-to-speech.)`; else t='Pick an accent, tap 🔊 Sample, then press ▶ Play: each step is read aloud and moves on by itself.'; const e=$('#lvVnote'); if(e) e.textContent=t; }
 let playing=false, utterTimer=null, token=0;
 function stopVoice(){ token++; clearTimeout(utterTimer); try{synth&&synth.cancel()}catch(e){} $('#lvCard')?.classList.remove('speak'); }
 function say(parts,done){ const my=++token; const mode=$('#lvVoice').value; const rate=+$('#lvRate').value;
@@ -244,7 +258,8 @@ lv.addEventListener('click',e=>{ const t=e.target;
  const cg=t.closest('[data-cg]'); if(cg) return load(+cg.dataset.cg,0,false);
  const qg=t.closest('[data-qg]'); if(qg) return load(cI,+qg.dataset.qg,false);
 });
-lv.addEventListener('change',e=>{ const r=e.target.dataset.lr; if(r){ rc[r]=e.target.checked; store.set('rc',rc); const o=document.querySelector(`input[data-r="${r}"]`); if(o)o.checked=e.target.checked; } if(e.target.id==='lvVoice'){ vnote(); if(playing){stopVoice();speakStep()} } });
+lv.addEventListener('click',e=>{ const a=e.target.closest('[data-acc]'); if(a){ ACC=a.dataset.acc; WHO=''; store.set('acc',ACC); store.set('who',''); fillWho(); vnote(); sample(); } if(e.target.closest('#lvSample')) sample(); });
+lv.addEventListener('change',e=>{ if(e.target.id==='lvWho'){ WHO=e.target.value; store.set('who',WHO); sample(); return; } const r=e.target.dataset.lr; if(r){ rc[r]=e.target.checked; store.set('rc',rc); const o=document.querySelector(`input[data-r="${r}"]`); if(o)o.checked=e.target.checked; } if(e.target.id==='lvVoice'){ vnote(); if(playing){stopVoice();speakStep()} } });
 window.addEventListener('keydown',e=>{ if(!lv.classList.contains('open'))return; if(/SELECT|INPUT|TEXTAREA/.test(e.target.tagName))return; e.stopImmediatePropagation();
  if(zI>=0){ if(e.key==='Escape'||e.key==='z'){zoomOut();return} if(e.key==='ArrowRight'){e.preventDefault();zoomTo(zI+1);return} if(e.key==='ArrowLeft'){e.preventDefault();zoomTo(zI-1);return} }
  if(e.key==='ArrowRight'){e.preventDefault(); k<STEPS.length-1?go(k+1):nextQ();}
