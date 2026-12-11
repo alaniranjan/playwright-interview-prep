@@ -229,6 +229,27 @@ summary{cursor:pointer;font-family:Kalam;font-weight:700;min-height:32px}
 <script src="icons.js"></script>
 <script src="defs.js"></script>
 <script src="shapes.js"></script>
+<style>.vbtn{background:#1a2447!important;color:#e8f7ff!important;border-color:#22d3ee!important}
+#vmod{position:fixed;inset:0;z-index:300;background:rgba(5,8,20,.88);display:none;align-items:center;justify-content:center;padding:16px}
+#vmod.on{display:flex}
+#vmod .vbox{width:min(100%,1100px);background:#0f1730;border:2px solid #22d3ee;border-radius:18px;box-shadow:0 0 40px rgba(34,211,238,.35);overflow:hidden}
+#vmod .vhd{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#e8f7ff;font:600 15px/1.3 system-ui,sans-serif}
+#vmod .vhd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vmod .vhd button{min-height:40px;min-width:44px;border-radius:10px;border:1.5px solid #22d3ee;background:#131d3d;color:#e8f7ff;font-size:18px;cursor:pointer}
+#vmod video{display:block;width:100%;aspect-ratio:16/9;background:#070b18}
+#vmod .verr{display:none;padding:14px;color:#fda4af;font:14px system-ui,sans-serif}</style>
+<div id="vmod" role="dialog" aria-modal="true" aria-label="Question video"><div class="vbox"><div class="vhd"><span id="vtitle"></span><button type="button" id="vclose" aria-label="Close video">✕</button></div><video id="vplay" controls playsinline preload="metadata"></video><p class="verr" id="verr">This video isn't available yet. Please try again a little later.</p></div></div>
+<script>
+(function(){const VB='https://alaniranjan.github.io/playwright-interview-prep/videos/';
+const m=document.getElementById('vmod'),v=document.getElementById('vplay'),er=document.getElementById('verr');
+function close(){m.classList.remove('on');try{v.pause()}catch(e){} v.removeAttribute('src');v.load();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-video]');if(!b)return;e.preventDefault();e.stopPropagation();
+  document.getElementById('vtitle').textContent=b.dataset.vt||'Video';er.style.display='none';v.style.display='block';
+  v.src=VB+b.dataset.video+'.mp4';m.classList.add('on');const p=v.play();if(p&&p.catch)p.catch(()=>{});},true);
+v.addEventListener('error',()=>{er.style.display='block';v.style.display='none'});
+document.getElementById('vclose').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on'))close()});})();
+</script>
 <script src="lesson.js" defer></script>
 <script>
 {
@@ -250,7 +271,7 @@ CHS.forEach((c,ci)=>{
  const flow=c.flow.map((f,i)=>`<div class="fn"><span class="num">${i+1}</span>${fmt(f)}</div>`).join('<div class="fa"></div>');
  const table=c.table?`<div class="scroll"><table><thead><tr>${c.table.h.map(h=>`<th${h==='Telugu'?' class="tcol"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.table.r.map(r=>`<tr>${r.map((d,j)=>`<td${c.table.h[j]==='Telugu'?' class="te tcol"':''}>${fmt(d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
  const qs=c.qs.map((q,qi)=>`<div class="qa" data-qk="${c.id}"><b><span class="qic">${ico((window.REVIEW[q.r]||{}).i,18)}</span><span class="ref">${esc(q.r)}</span>Q${qi+1}. ${fmt(q.q)}</b>
-  <button class="xbtn" data-lesson="${c.id}:${qi}">▶ Animated lesson + voice</button><div class="ans"><p style="margin:4px 0">${fmt(q.a)}</p><p class="te" style="margin:4px 0"><b>తెలుగు:</b> ${fmt(q.te)}</p>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${q.fu?`<p class="fu"><b>Follow-up:</b> ${fmt(q.fu)}</p>`:''}</div></div>`).join('');
+  <button class="xbtn" data-lesson="${c.id}:${qi}">▶ Animated lesson + voice</button> <button class="xbtn vbtn" data-video="pwi-${String(q.r).replace(/\./g,'-')}" data-vt="${esc(q.r)} · ${esc(String(q.q).replace(/[`*]/g,''))}">🎬 Watch video</button><div class="ans"><p style="margin:4px 0">${fmt(q.a)}</p><p class="te" style="margin:4px 0"><b>తెలుగు:</b> ${fmt(q.te)}</p>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:''}${q.fu?`<p class="fu"><b>Follow-up:</b> ${fmt(q.fu)}</p>`:''}</div></div>`).join('');
  s.innerHTML=`<div class="sheet"><div class="top"><span>Playwright Interview Prep</span><span>Chapter ${c.id} of ${CHS.length}</span><span>${c.qs.length} questions</span></div>
  <h2>${mark(c.p)} Chapter ${c.id} — ${esc(c.t)}</h2>
  ${H('Topic introduction')}
